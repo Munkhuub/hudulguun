@@ -43,7 +43,7 @@ const OrderHistory = ({ orderHistory, isLoadingOrders }: OrderHistoryProps) => {
   return (
     <TabsContent value="history" className="mt-4">
       {isLoadingOrders ? (
-        <div className="rounded-2xl bg-white p-8 text-center text-[#1A1A1A]/60">Ачааллаж байна...</div>
+        <div className="rounded-2xl bg-white p-8 text-center text-[#282A3C]/60">Ачааллаж байна...</div>
       ) : orderHistory.length > 0 ? (
         <ul className="flex flex-col gap-3">
           {orderHistory.map((order) => (
@@ -51,7 +51,7 @@ const OrderHistory = ({ orderHistory, isLoadingOrders }: OrderHistoryProps) => {
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <p className="font-bold">{order.totalPrice.toLocaleString("en-US")}₮</p>
-                  <p className="text-xs text-[#1A1A1A]/50">{orderRef(order)}</p>
+                  <p className="text-xs text-[#282A3C]/50">{orderRef(order)}</p>
                 </div>
                 <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_STYLE[order.status] ?? STATUS_STYLE.Pending}`}>
                   {ORDER_STATUS_LABELS[order.status] ?? order.status}
@@ -69,12 +69,12 @@ const OrderHistory = ({ orderHistory, isLoadingOrders }: OrderHistoryProps) => {
                   <span>x{item.quantity}</span>
                 </div>
               ))}
-              <div className="flex items-center gap-2 text-[#1A1A1A]/70">
+              <div className="flex items-center gap-2 text-[#282A3C]/70">
                 <OrderDateIcon />
                 {formatDate(new Date(order.createdAt), "yyyy-MM-dd HH:mm")}
               </div>
               {order.shippingAddress && (
-                <div className="flex items-center gap-2 text-[#1A1A1A]/70">
+                <div className="flex items-center gap-2 text-[#282A3C]/70">
                   <OrderMapIcon />
                   <span className="truncate">{order.shippingAddress}</span>
                 </div>
@@ -83,7 +83,7 @@ const OrderHistory = ({ orderHistory, isLoadingOrders }: OrderHistoryProps) => {
           ))}
         </ul>
       ) : (
-        <div className="rounded-2xl bg-white p-8 text-center text-[#1A1A1A]/60">Танд одоогоор захиалга алга.</div>
+        <div className="rounded-2xl bg-white p-8 text-center text-[#282A3C]/60">Танд одоогоор захиалга алга.</div>
       )}
     </TabsContent>
   );

@@ -10,8 +10,8 @@ type CategoryProps = {
 const pill = (active: boolean) =>
   `h-10 shrink-0 rounded-full px-5 text-sm font-semibold whitespace-nowrap transition-colors ${
     active
-      ? "bg-[#1A1A1A] text-white"
-      : "bg-white text-[#1A1A1A] hover:bg-[#1A1A1A]/5"
+      ? "bg-[#282A3C] text-[#FFFDF5]"
+      : "border border-[#282A3C]/20 text-[#282A3C] hover:bg-[#282A3C]/5"
   }`;
 
 export const Categories = ({
@@ -21,10 +21,13 @@ export const Categories = ({
   handleAllDishesClick,
 }: CategoryProps) => {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
-      <h2 className="text-2xl font-bold sm:text-3xl">Бүтээгдэхүүн</h2>
-      <p className="mt-1 text-sm text-[#1A1A1A]/60 sm:text-base">
-        Тоглоомоор хөгжих хэрэгслүүд
+    <div className="mx-auto w-full max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
+      <p className="text-xs font-bold tracking-[0.18em] text-[#C2410C] uppercase">Дэлгүүр</p>
+      <h2 className="font-display mt-3 text-3xl leading-tight font-semibold tracking-[-0.01em] sm:text-[2.6rem]">
+        Тоглож хөгжих хэрэгслүүд
+      </h2>
+      <p className="mt-3 text-base text-[#282A3C]/70 sm:text-lg">
+        Урьдчилсан захиалгын үнээр одоо захиалаарай.
       </p>
 
       {/* A filter with a single category is noise — only show it when there's a choice. */}

@@ -20,7 +20,7 @@ export const ProductImage = ({ src, alt, className, ...rest }: Props) => {
   }
 
   if (!src || !url) {
-    return <div aria-label={typeof alt === "string" ? alt : undefined} role="img" className={`absolute inset-0 bg-[#1A1A1A]/5 ${className ?? ""}`} />;
+    return <div aria-label={typeof alt === "string" ? alt : undefined} role="img" className={`absolute inset-0 bg-[#282A3C]/5 ${className ?? ""}`} />;
   }
 
   const isRelative = src.startsWith("/");

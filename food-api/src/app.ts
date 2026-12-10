@@ -8,6 +8,7 @@ import countAllRouter from "./routes/countAll.route";
 import authRouter from "./routes/auth.route";
 import orderRouter from "./routes/order.route";
 import userRouter from "./routes/user.route";
+import bannerRouter from "./routes/banner.route";
 import { connectToDatabase } from "./database/connect-to-db";
 
 config();
@@ -41,7 +42,8 @@ api
   .use("/countAll", countAllRouter)
   .use("/auth", authRouter)
   .use("/orders", orderRouter)
-  .use("/user", userRouter);
+  .use("/user", userRouter)
+  .use("/banners", bannerRouter);
 
 app
   .use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined))

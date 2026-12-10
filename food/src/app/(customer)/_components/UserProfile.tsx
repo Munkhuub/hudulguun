@@ -55,7 +55,7 @@ export const UserProfile: React.FC = () => {
         <button
           type="button"
           aria-label="Профайл цэс"
-          className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#1A1A1A] text-sm font-bold text-white shadow-sm ring-2 ring-white transition hover:opacity-90"
+          className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#282A3C] text-sm font-bold text-white shadow-sm ring-2 ring-white transition hover:opacity-90"
         >
           {user.image ? (
             <ProductImage src={user.image} alt="" fill sizes="40px" className="object-cover" />

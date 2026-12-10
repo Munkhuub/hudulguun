@@ -223,7 +223,7 @@ export default function Home() {
                       address={order.shippingAddress || order.user?.address}
                       maxLength={57}
                     />
-                    {order.note && <p className="mt-1 text-[#1A1A1A]">📝 {order.note}</p>}
+                    {order.note && <p className="mt-1 text-[#282A3C]">📝 {order.note}</p>}
                   </td>
                   <td className="w-40 p-4">
                     <OrderStatusSelect order={order} />

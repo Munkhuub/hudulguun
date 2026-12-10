@@ -32,7 +32,7 @@ export const AddToCard = ({ food }: AddToCardProps) => {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button className="mt-2 h-12 w-full rounded-full bg-[#1A1A1A] text-base font-semibold text-white hover:bg-black">
+        <Button className="mt-3 h-12 w-full rounded-full border-[1.5px] border-[#282A3C] bg-transparent text-base font-semibold text-[#282A3C] shadow-none hover:bg-[#282A3C] hover:text-[#FFFDF5]">
           <Plus className="size-4" />
           Сагсанд нэмэх
         </Button>
@@ -40,14 +40,14 @@ export const AddToCard = ({ food }: AddToCardProps) => {
 
       <DialogContent className="max-h-[92vh] w-[calc(100%-2rem)] overflow-y-auto rounded-3xl p-4 sm:max-w-2xl sm:p-6">
         <div className="flex flex-col gap-5 md:flex-row md:gap-6">
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F4F2EF] md:w-1/2">
+          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F5F0E6] md:w-1/2">
             <ProductImage src={food.image} alt={food.foodName} fill sizes="(min-width: 768px) 320px, 90vw" className="object-cover" />
           </div>
 
           <div className="flex flex-col gap-5 md:w-1/2">
             <div>
               <DialogTitle className="font-display pr-10 text-xl font-bold sm:text-2xl">{food.foodName}</DialogTitle>
-              <DialogDescription className="mt-2 line-clamp-4 text-sm whitespace-pre-line text-[#1A1A1A]/60">
+              <DialogDescription className="mt-2 line-clamp-4 text-sm whitespace-pre-line text-[#282A3C]/60">
                 {food.ingredients}
               </DialogDescription>
               <p className="font-display mt-3 text-xl font-bold">{fmt(food.price)}</p>
@@ -65,7 +65,7 @@ export const AddToCard = ({ food }: AddToCardProps) => {
                       aria-checked={variant === v}
                       onClick={() => setVariant(v)}
                       className={`h-11 rounded-full px-4 text-sm font-semibold transition ${
-                        variant === v ? "bg-[#1A1A1A] text-white" : "bg-[#F4F2EF] hover:bg-[#1A1A1A]/10"
+                        variant === v ? "bg-[#282A3C] text-white" : "bg-[#F5F0E6] hover:bg-[#282A3C]/10"
                       }`}
                     >
                       {v}
@@ -75,7 +75,7 @@ export const AddToCard = ({ food }: AddToCardProps) => {
               </fieldset>
             )}
 
-            <div className="flex items-center justify-between rounded-2xl bg-[#F4F2EF] p-3">
+            <div className="flex items-center justify-between rounded-2xl bg-[#F5F0E6] p-3">
               <span className="text-sm font-bold">Тоо ширхэг</span>
               <div className="flex items-center gap-1">
                 <button
@@ -103,7 +103,7 @@ export const AddToCard = ({ food }: AddToCardProps) => {
             <Button
               type="button"
               disabled={!canAdd}
-              className="h-12 w-full rounded-full bg-[#1A1A1A] text-base font-semibold text-white hover:bg-black"
+              className="h-12 w-full rounded-full bg-[#282A3C] text-base font-semibold text-white hover:bg-black"
               onClick={() => {
                 addToCart(food, quantity, variant);
                 handleOpenChange(false);

@@ -1,4 +1,5 @@
 import { ProductImage } from "@/components/ProductImage";
+import { VARIANT_SWATCHES, formatPrice } from "@/lib/brand";
 import { AddToCard } from "./AddToCard";
 import { FoodsType } from "./Foods";
 
@@ -7,24 +8,40 @@ type FoodCardProps = {
 };
 
 export const FoodCard = ({ food }: FoodCardProps) => {
+  const swatches = (food.variants ?? []).filter((v) => VARIANT_SWATCHES[v]);
+
   return (
-    <article className="group flex h-full w-full flex-col overflow-hidden rounded-3xl bg-white shadow-[0_8px_30px_-12px_rgba(26,26,26,0.18)] transition-shadow hover:shadow-[0_16px_40px_-12px_rgba(26,26,26,0.28)]">
-      <div className="relative aspect-square w-full overflow-hidden bg-[#F4F2EF]">
+    <article className="group flex h-full w-full flex-col">
+      <div className="relative aspect-square w-full overflow-hidden rounded-[1.5rem] bg-[#F5F0E6]">
         <ProductImage
           src={food.image}
           alt={food.foodName}
           fill
-          sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
-        <h3 className="text-lg leading-snug font-bold">{food.foodName}</h3>
-        <p className="line-clamp-2 text-sm text-[#1A1A1A]/60">{food.ingredients}</p>
-        <p className="font-display mt-auto pt-2 text-xl font-bold">
-          {food.price.toLocaleString("en-US")}₮
-        </p>
+      <div className="flex flex-1 flex-col gap-1.5 pt-4">
+        {swatches.length > 0 && (
+          <ul className="mb-1 flex flex-wrap gap-2" aria-label="Өнгөний сонголт">
+            {swatches.map((v) => (
+              <li
+                key={v}
+                title={v}
+                className="flex h-6 items-center overflow-hidden rounded-full ring-1 ring-[#282A3C]/15"
+              >
+                {VARIANT_SWATCHES[v].map((c) => (
+                  <span key={c} className="h-full w-2" style={{ backgroundColor: c }} />
+                ))}
+                <span className="sr-only">{v}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <h3 className="font-display text-lg leading-snug font-semibold">{food.foodName}</h3>
+        <p className="line-clamp-2 text-sm text-[#282A3C]/65">{food.ingredients}</p>
+        <p className="mt-auto pt-1 text-lg font-bold">{formatPrice(food.price)}</p>
         <AddToCard food={food} />
       </div>
     </article>

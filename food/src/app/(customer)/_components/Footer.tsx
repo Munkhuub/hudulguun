@@ -1,103 +1,78 @@
-import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import FacebookIcon from "./_assets/FacebookIcon";
+import { FACEBOOK_URL, MESSENGER_URL } from "@/lib/brand";
 
-const FACEBOOK_URL = "https://www.facebook.com/Hudulguunmn";
-const MESSENGER_URL = "https://m.me/Hudulguunmn";
-
-const carousel = [
+const TICKER = [
   "Тоглож хөгжье",
   "Мэдрэхүй · Тэнцвэр · Хөдөлгөөн",
   "Play based learning tools",
   "Урьдчилсан захиалга эхэллээ",
 ];
 
-export const Footer = () => {
-  const scrollVariants = {
-    animate: {
-      x: ["0%", "-100%"],
-      transition: {
-        x: {
-          repeat: Infinity,
-          repeatType: "loop",
-          duration: 30,
-          ease: "linear",
-        },
-      },
-    },
-  };
+const linkCls = "text-sm text-[#FFFDF5]/80 hover:text-[#FFFDF5] sm:text-base";
 
+export const Footer = () => {
   return (
-    <footer className="w-full bg-[#1A1A1A] pb-8 sm:pb-[53px]">
-      <div className="h-16 sm:h-[84px] bg-gradient-to-r from-[#7B5CF5] via-[#2E9BA8] to-[#1FBF73] flex items-center overflow-hidden">
-        <motion.div
-          className="flex whitespace-nowrap"
-          variants={scrollVariants}
-          animate="animate"
-        >
-          {[...carousel, ...carousel].map((item, i) => (
-            <p
-              key={`item-${i}`}
-              className="font-display text-lg sm:text-2xl font-semibold mr-8 sm:mr-12 text-white"
-            >
-              {item} <span className="ml-8 sm:ml-12 opacity-60">✦</span>
-            </p>
+    <footer className="w-full">
+      {/* Ticker: two identical halves, CSS slides by -50% for a seamless loop */}
+      <div className="overflow-hidden bg-[#FFEF5F] py-4 text-[#282A3C]" aria-hidden>
+        <div className="animate-marquee flex w-max">
+          {[0, 1].map((half) => (
+            <div key={half} className="flex shrink-0">
+              {TICKER.map((t) => (
+                <span key={t} className="font-display mr-10 text-lg font-semibold whitespace-nowrap sm:text-2xl">
+                  {t} <span className="ml-10">✦</span>
+                </span>
+              ))}
+            </div>
           ))}
-        </motion.div>
+        </div>
       </div>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="w-full flex flex-col md:flex-row pt-10 sm:pt-14 justify-between gap-10">
-          <div className="flex flex-col text-white gap-3 items-center md:items-start text-center md:text-left">
-            <div className="font-display text-xl font-semibold leading-[1.15] tracking-[0.3em]">
+      <div className="bg-[#282A3C] text-[#FFFDF5]">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 sm:py-20 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
+          <div>
+            <div className="font-logo text-xl leading-[1.15] font-semibold tracking-[0.3em]">
               HUDUL
               <br />
               GUUN
             </div>
-            <p className="text-xs text-white/60">Play based learning tools</p>
-            <p className="mt-2 max-w-xs text-sm text-white/70">
+            <p className="mt-2 text-xs text-[#FFFDF5]/60">Play based learning tools</p>
+            <p className="mt-5 max-w-xs text-sm text-[#FFFDF5]/75 sm:text-base">
               Хүүхдийн мэдрэхүй, тэнцвэр, хөдөлгөөнийг тоглоомоор хөгжүүлэх хэрэгслүүд.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:gap-16 text-center sm:text-left">
-            <nav className="flex flex-col gap-3 text-white" aria-label="Цэс">
-              <h2 className="text-white/50 text-xs font-semibold uppercase tracking-wider">Цэс</h2>
-              <Link href="/" className="text-sm md:text-base hover:text-white/80">Нүүр</Link>
-              <Link href="/#products" className="text-sm md:text-base hover:text-white/80">Бүтээгдэхүүн</Link>
-              <a
-                href={MESSENGER_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm md:text-base hover:text-white/80"
-              >
-                Холбоо барих
-              </a>
-            </nav>
+          <nav className="flex flex-col gap-3" aria-label="Дэлгүүр">
+            <h2 className="mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFDF5]/50 uppercase">Дэлгүүр</h2>
+            <Link href="/#products" className={linkCls}>Бүтээгдэхүүн</Link>
+            <Link href="/#play" className={linkCls}>Тоглох арга</Link>
+            <Link href="/#safety" className={linkCls}>Аюулгүй байдал</Link>
+            <Link href="/#faq" className={linkCls}>Асуулт хариулт</Link>
+          </nav>
 
-            <div className="flex flex-col gap-3 items-center sm:items-start">
-              <h2 className="text-white/50 text-xs font-semibold uppercase tracking-wider">
-                Биднийг дагаарай
-              </h2>
-              <a
-                href={FACEBOOK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook хуудас"
-                className="flex items-center gap-2 text-sm text-white hover:text-white/80"
-              >
-                <FacebookIcon />
-                Facebook
-              </a>
-            </div>
+          <div className="flex flex-col gap-3">
+            <h2 className="mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFDF5]/50 uppercase">Холбоо барих</h2>
+            <a href={MESSENGER_URL} target="_blank" rel="noopener noreferrer" className={linkCls}>
+              Messenger
+            </a>
+            <a
+              href={FACEBOOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook хуудас"
+              className={`${linkCls} flex items-center gap-2`}
+            >
+              <FacebookIcon />
+              Facebook
+            </a>
           </div>
         </div>
-      </div>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row text-white/50 gap-2 sm:gap-6 py-6 border-t border-white/15 items-center justify-center sm:justify-between mt-10 sm:mt-14 text-sm">
-          <p>© {new Date().getFullYear()} Hudul Guun. Бүх эрх хуулиар хамгаалагдсан.</p>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <p className="border-t border-[#FFFDF5]/15 py-6 text-sm text-[#FFFDF5]/55">
+            © {new Date().getFullYear()} Hudul Guun. Бүх эрх хуулиар хамгаалагдсан.
+          </p>
         </div>
       </div>
     </footer>

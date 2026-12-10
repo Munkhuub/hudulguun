@@ -37,7 +37,7 @@ const newKey = () =>
     : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
 
 const inputCls =
-  "h-12 w-full rounded-xl border border-[#1A1A1A]/15 bg-white px-4 text-base outline-none focus:border-[#1A1A1A] focus:ring-2 focus:ring-[#1A1A1A]/10";
+  "h-12 w-full rounded-xl border border-[#282A3C]/15 bg-white px-4 text-base outline-none focus:border-[#282A3C] focus:ring-2 focus:ring-[#282A3C]/10";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -115,13 +115,13 @@ export default function CheckoutPage() {
         <h1 className="font-display text-2xl font-bold sm:text-3xl">Захиалга</h1>
 
         {!hydrated ? (
-          <div className="mt-6 h-64 animate-pulse rounded-3xl bg-[#1A1A1A]/5" />
+          <div className="mt-6 h-64 animate-pulse rounded-3xl bg-[#282A3C]/5" />
         ) : cartItems.length === 0 ? (
           <div className="mt-6 rounded-3xl bg-white p-8 text-center">
-            <p className="text-[#1A1A1A]/60">Таны сагс хоосон байна.</p>
+            <p className="text-[#282A3C]/60">Таны сагс хоосон байна.</p>
             <Link
               href="/#products"
-              className="mt-4 inline-flex h-11 items-center rounded-full bg-[#1A1A1A] px-6 font-semibold text-white"
+              className="mt-4 inline-flex h-11 items-center rounded-full bg-[#282A3C] px-6 font-semibold text-white"
             >
               Бүтээгдэхүүн үзэх
             </Link>
@@ -135,7 +135,7 @@ export default function CheckoutPage() {
             <section className="flex flex-col gap-4 rounded-3xl bg-white p-5 sm:p-6">
               <h2 className="text-lg font-bold">Хүргэлтийн мэдээлэл</h2>
               {!user && (
-                <p className="-mt-2 text-sm text-[#1A1A1A]/60">
+                <p className="-mt-2 text-sm text-[#282A3C]/60">
                   Бүртгэлгүйгээр захиалах боломжтой.{" "}
                   <Link href="/signin" className="font-semibold text-[#0066CC] hover:underline">
                     Нэвтрэх
@@ -186,12 +186,12 @@ export default function CheckoutPage() {
               <ul className="flex flex-col gap-3">
                 {cartItems.map((i) => (
                   <li key={i.key} className="flex items-center gap-3">
-                    <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-[#F4F2EF]">
+                    <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-[#F5F0E6]">
                       <ProductImage src={i.image} alt={i.foodName} fill sizes="56px" className="object-cover" />
                     </div>
                     <div className="min-w-0 flex-1 text-sm">
                       <p className="truncate font-semibold">{i.foodName}</p>
-                      <p className="text-[#1A1A1A]/60">
+                      <p className="text-[#282A3C]/60">
                         {i.variant ? `${i.variant} · ` : ""}
                         {i.quantity} ш
                       </p>
@@ -200,12 +200,12 @@ export default function CheckoutPage() {
                   </li>
                 ))}
               </ul>
-              <div className="flex justify-between border-t border-[#1A1A1A]/10 pt-4 text-base">
+              <div className="flex justify-between border-t border-[#282A3C]/10 pt-4 text-base">
                 <span className="font-bold">Нийт дүн</span>
                 <span className="font-display font-bold">{fmt(total)}</span>
               </div>
-              <div className="rounded-2xl bg-[#F4F2EF] p-3 text-sm text-[#1A1A1A]/70">
-                <p className="font-semibold text-[#1A1A1A]">Төлбөр: Дансаар шилжүүлэх</p>
+              <div className="rounded-2xl bg-[#F5F0E6] p-3 text-sm text-[#282A3C]/70">
+                <p className="font-semibold text-[#282A3C]">Төлбөр: Дансаар шилжүүлэх</p>
                 {BANK.account
                   ? "Захиалгын дугаараа гүйлгээний утга дээр бичнэ. Дансны мэдээлэл дараагийн алхамд гарна."
                   : "Захиалга өгсний дараа бид тантай холбогдож төлбөрийн мэдээллийг өгнө."}
@@ -213,7 +213,7 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="h-12 w-full rounded-full bg-[#1A1A1A] text-base font-semibold text-white transition hover:bg-black disabled:opacity-60"
+                className="h-12 w-full rounded-full bg-[#282A3C] text-base font-semibold text-white transition hover:bg-black disabled:opacity-60"
               >
                 {submitting ? "Илгээж байна..." : `Захиалга баталгаажуулах · ${fmt(total)}`}
               </button>
