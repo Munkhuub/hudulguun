@@ -7,15 +7,7 @@ import { Categories } from "./Categories";
 import { Footer } from "./Footer";
 import { useEffect, useState } from "react";
 import { Foods } from "./Foods";
-import {
-  BenefitStrip,
-  ContactBand,
-  Faq,
-  HowToUse,
-  PlayWays,
-  Safety,
-  Story,
-} from "./HomeSections";
+import { Faq, HowToUse, PlayWays, Safety, Story } from "./HomeSections";
 import { api } from "@/axios";
 import {
   CategoriesSkeleton,
@@ -62,22 +54,20 @@ export function HomePage({ banner }: { banner: Banner | null }) {
       <div className="w-full mx-auto relative">
         <Header />
         <HeroBanner banner={banner} />
-        <BenefitStrip />
-
-        <div id="products" className="scroll-mt-16" />
+        <section id="products" aria-label="Бүтээгдэхүүн" className="scroll-mt-16 bg-[#F6F6F6] pb-12 sm:pb-20">
         {loading ? (
           <div role="status" aria-label="Ачааллаж байна">
             <CategoriesSkeleton />
             <CategorySkeleton />
           </div>
         ) : loadError ? (
-          <div className="px-4 py-16 text-center">
-            <p className="mb-4 text-[#282A3C]/70">
+          <div className="px-4 pt-20 pb-8 text-center">
+            <p className="mb-4 text-[#1E2643]/70">
               Бүтээгдэхүүн ачааллаж чадсангүй. Түр хүлээгээд дахин оролдоно уу.
             </p>
             <button
               onClick={getCategories}
-              className="h-11 rounded-full bg-[#282A3C] px-6 text-sm font-semibold text-[#FFFDF5] hover:bg-[#1c1d2b]"
+              className="h-11 rounded-full bg-[#1E2643] px-6 text-sm font-semibold text-[#FFFFFF] hover:bg-[#141A30]"
             >
               Дахин оролдох
             </button>
@@ -107,13 +97,13 @@ export function HomePage({ banner }: { banner: Banner | null }) {
               ))}
           </>
         )}
+        </section>
 
         <Story />
         <HowToUse />
         <PlayWays />
         <Safety />
         <Faq />
-        <ContactBand />
         <Footer />
       </div>
     </div>

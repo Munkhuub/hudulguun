@@ -29,7 +29,7 @@ const UploadedBanner = ({ banner }: { banner: Banner }) => {
   // Keep the uploaded ratio so nothing in the artwork gets cropped.
   const aspect = banner.mobileImage ? "aspect-[4/5]" : "aspect-[12/5]";
   const body = (
-    <div className={`relative w-full overflow-hidden bg-[#F5F0E6] ${aspect} sm:aspect-[12/5]`}>
+    <div className={`relative w-full overflow-hidden bg-[#F6F6F6] ${aspect} sm:aspect-[12/5]`}>
       <BannerPicture banner={banner} />
     </div>
   );

@@ -11,8 +11,8 @@ export const FoodCard = ({ food }: FoodCardProps) => {
   const swatches = (food.variants ?? []).filter((v) => VARIANT_SWATCHES[v]);
 
   return (
-    <article className="group flex h-full w-full flex-col">
-      <div className="relative aspect-square w-full overflow-hidden rounded-[1.5rem] bg-[#F5F0E6]">
+    <article className="group flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white">
+      <div className="relative aspect-square w-full overflow-hidden bg-white">
         <ProductImage
           src={food.image}
           alt={food.foodName}
@@ -22,14 +22,14 @@ export const FoodCard = ({ food }: FoodCardProps) => {
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 pt-4">
+      <div className="flex flex-1 flex-col gap-1.5 p-5">
         {swatches.length > 0 && (
           <ul className="mb-1 flex flex-wrap gap-2" aria-label="Өнгөний сонголт">
             {swatches.map((v) => (
               <li
                 key={v}
                 title={v}
-                className="flex h-6 items-center overflow-hidden rounded-full ring-1 ring-[#282A3C]/15"
+                className="flex h-6 items-center overflow-hidden rounded-full ring-1 ring-[#1E2643]/15"
               >
                 {VARIANT_SWATCHES[v].map((c) => (
                   <span key={c} className="h-full w-2" style={{ backgroundColor: c }} />
@@ -39,9 +39,10 @@ export const FoodCard = ({ food }: FoodCardProps) => {
             ))}
           </ul>
         )}
-        <h3 className="font-display text-lg leading-snug font-semibold">{food.foodName}</h3>
-        <p className="line-clamp-2 text-sm text-[#282A3C]/65">{food.ingredients}</p>
-        <p className="mt-auto pt-1 text-lg font-bold">{formatPrice(food.price)}</p>
+        <h3 className="text-lg leading-snug font-semibold">{food.foodName}</h3>
+        {/* Descriptions may contain markdown; show plain text in the short preview. */}
+        <p className="line-clamp-2 text-sm text-[#1E2643]/65">{food.ingredients.replace(/[#*_>`]+/g, "").trim()}</p>
+        <p className="mt-auto pt-1 text-lg font-semibold">{formatPrice(food.price)}</p>
         <AddToCard food={food} />
       </div>
     </article>

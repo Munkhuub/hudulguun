@@ -32,16 +32,6 @@ h1, h2, h3 {
   text-wrap: balance;
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.animate-marquee {
-  animation: marquee 40s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee { animation: none; }
-}
 @theme inline {
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-montserrat), var(--font-nunito), sans-serif;
@@ -86,8 +76,8 @@ h1, h2, h3 {
 :root {
   --radius: 0.625rem;
   /* Brand: cream page, navy ink (Stapelstein-inspired refresh) */
-  --background: #fffdf5;
-  --foreground: #282a3c;
+  --background: #FFFFFF;
+  --foreground: #1E2643;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.13 0.028 261.692);
   --popover: oklch(1 0 0);

@@ -53,30 +53,30 @@ export const Foods = ({
   if (!foods.length && !selectedCategory) return null;
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 pt-8 pb-12 sm:px-6 sm:pb-16 lg:px-8">
+    <section className="mx-auto w-full max-w-7xl px-5 pt-10 sm:px-6 lg:px-8">
       {selectedCategory === "" && (
-        <h3 className="mb-5 text-xs font-bold tracking-[0.18em] text-[#282A3C]/60 uppercase">
+        <h3 className="mb-4 text-base font-medium text-[#1E2643]/70">
           {categoryName}
         </h3>
       )}
       {error ? (
-        <div className="rounded-3xl bg-white px-4 py-12 text-center">
-          <p className="mb-4 text-[#282A3C]/70">Бүтээгдэхүүн ачааллаж чадсангүй</p>
+        <div className="rounded-2xl bg-white px-4 py-12 text-center">
+          <p className="mb-4 text-[#1E2643]/70">Бүтээгдэхүүн ачааллаж чадсангүй</p>
           <button
             onClick={getFoods}
-            className="h-11 rounded-full bg-[#282A3C] px-6 text-sm font-semibold text-white hover:bg-black"
+            className="h-11 rounded-full bg-[#1E2643] px-6 text-sm font-medium text-white hover:bg-[#141A30]"
           >
             Дахин оролдох
           </button>
         </div>
       ) : foods.length > 0 ? (
-        <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {foods.map((food) => (
             <FoodCard food={food} key={food._id} />
           ))}
         </div>
       ) : (
-        <div className="rounded-3xl bg-white px-4 py-12 text-center text-[#282A3C]/60">
+        <div className="rounded-2xl bg-white px-4 py-12 text-center text-[#1E2643]/60">
           Энэ ангилалд одоогоор бүтээгдэхүүн алга.
         </div>
       )}
