@@ -1,19 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Menu, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/app/_providers/AuthProvider";
 import { MESSENGER_URL } from "@/lib/brand";
 import CartDetail from "./CartDetail";
 import { UserProfile } from "./UserProfile";
-
-const ANNOUNCEMENTS = [
-  "🔥 Урьдчилсан захиалга эхэллээ — 89,000₮",
-  "Улаанбаатар хүргэлт · Орон нутагт унаагаар",
-  "TPE материал · EN71 стандарт",
-];
 
 // Absolute anchors so the menu also works from /checkout etc.
 const NAV = [
@@ -22,31 +16,6 @@ const NAV = [
   { href: "/#safety", label: "Аюулгүй байдал" },
   { href: "/#faq", label: "Асуулт хариулт" },
 ];
-
-const AnnouncementBar = () => {
-  const [i, setI] = useState(0);
-
-  // Mobile shows one message at a time; desktop shows all three.
-  useEffect(() => {
-    const id = setInterval(() => setI((n) => (n + 1) % ANNOUNCEMENTS.length), 4000);
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <div className="bg-[#FF693D] text-[#1E2643]">
-      <div className="mx-auto flex h-10 max-w-6xl items-center justify-center px-4 text-[13px] font-semibold sm:text-sm lg:justify-around lg:px-8">
-        <p className="truncate lg:hidden" aria-live="polite">
-          {ANNOUNCEMENTS[i]}
-        </p>
-        {ANNOUNCEMENTS.map((a) => (
-          <p key={a} className="hidden lg:block">
-            {a}
-          </p>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 const Logo = () => (
   <Link href="/" className="shrink-0 text-[#1E2643]" aria-label="Hudul Guun — нүүр хуудас">
@@ -64,7 +33,6 @@ export const Header = () => {
 
   return (
     <>
-      <AnnouncementBar />
       <header className="sticky top-0 z-40 w-full border-b border-[#1E2643]/8 bg-white">
         <div className="mx-auto flex relative h-16 max-w-7xl items-center gap-2 px-4 sm:h-[72px] sm:px-6 lg:h-[88px] lg:px-8">
           {/* Mobile menu */}

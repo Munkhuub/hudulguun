@@ -146,7 +146,7 @@ Price shown = `isPreOrder && preOrderPrice ? preOrderPrice : price`. No buyer li
 - Root `vercel.json` → one Vercel project, two services: `web` (Next.js, root `food/`) and `api` (Express, root `food-api/`, entrypoint `src/app.ts`).
 - Public routing: `/api/*` → api, everything else → web. Same domain, so no CORS.
 - Binding: `web` → `api` as `API_INTERNAL_URL` (runtime, server functions only). Use `serverFetch()` from `food/src/lib/server-api.ts` for server-side calls; browser code uses `@/axios` ("/api"). Never set API_INTERNAL_URL manually.
-- Local: `npm run dev` in both folders; `food/.env` has `API_PROXY_URL=http://localhost:3001` (next.config rewrites `/api/*` to it). Or run `vercel dev` at the root.
+- Local: `npm run dev` in both folders — API on **3001**, web pinned to **3002** (never let the web take 3001: `/api/*` would proxy to itself and time out). `food/.env` has `API_PROXY_URL=http://localhost:3001` (next.config rewrites `/api/*` to it). Or run `vercel dev` at the root.
 - Vercel env vars: `MONGODB_URI`, `MONGODB_DB`, `JWT_SECRET`.
 
 ## 12. Conventions / notes
