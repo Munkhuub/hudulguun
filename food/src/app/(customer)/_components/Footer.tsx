@@ -27,6 +27,7 @@ export const Footer = () => {
             <Link href="/#products" className={linkCls}>Бүтээгдэхүүн</Link>
             <Link href="/#play" className={linkCls}>Тоглох арга</Link>
             <Link href="/#safety" className={linkCls}>Аюулгүй байдал</Link>
+            <Link href="/#story" className={linkCls}>Бидний тухай</Link>
             <Link href="/#faq" className={linkCls}>Асуулт хариулт</Link>
           </nav>
 

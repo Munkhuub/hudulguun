@@ -62,7 +62,7 @@ const HeroText = () => (
       Бүтээгдэхүүн үзэх
     </a>
     <p className="mt-5 text-sm text-[#1E2643]/70">
-      EN71 · GB 6675 стандарт · Улаанбаатарт хүргэлттэй · Messenger-ээр зөвлөгөө
+      EN71 · GB 6675 стандарт · Springbuds-ийн албан ёсны борлуулагч · Messenger-ээр зөвлөгөө
     </p>
   </div>
 );
