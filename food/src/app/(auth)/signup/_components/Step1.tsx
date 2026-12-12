@@ -96,9 +96,9 @@ export const Step1 = ({ handleNext }: Step1Type) => {
       </form>
       <div className="hidden h-full lg:block lg:w-[856px]">
         <img
-          className="h-full"
-          src="/images/signUp/signup.png"
-          alt=""
+          className="h-full w-full object-contain"
+          src="/images/mat-bright.png"
+          alt="Тод өнгийн 6 ширхэг мэдрэхүйн матт"
         />
       </div>
     </div>

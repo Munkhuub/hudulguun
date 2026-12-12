@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "./(customer)/_components/CartContext";
 import { AuthProvider } from "./_providers/AuthProvider";
+import { SITE_URL } from "@/lib/brand";
 
 const nunito = Nunito({
   variable: "--font-nunito",
@@ -26,10 +27,9 @@ const unbounded = Unbounded({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://hudulguun.vercel.app";
-const TITLE = "Мэдрэхүйн матт — Hudul Guun";
+const TITLE = "Hudul Guun — Хүүхдийн хөгжлийг дэмжих тоглоом, хэрэгсэл";
 const DESCRIPTION =
-  "Хүүхдийн мэдрэхүй, тэнцвэр, хөдөлгөөнийг хөгжүүлэх 6 өөр гадаргуутай мэдрэхүйн матт. Урьдчилсан захиалга 89,000₮.";
+  "Хүүхдийн мэдрэхүй, тэнцвэр, булчингийн хөглийг тоглоомоор дэмжих хэрэгслүүд. EN71, GB 6675 стандарттай. Улаанбаатарт хүргэлттэй.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     siteName: "Hudul Guun",
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Мэдрэхүйн матт — 89,000₮" }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Өвөл ч гэсэн гэртээ хөдөлгөөнтэй тоглоё — Hudul Guun мэдрэхүйн матт" }],
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og.jpg"] },
 };

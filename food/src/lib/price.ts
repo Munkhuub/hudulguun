@@ -1,3 +1,5 @@
+import { PRICE_LIST } from "./product-content";
+
 export type Priced = { price: number; preOrderPrice?: number | null; isPreOrder?: boolean | null };
 
 /**
@@ -9,14 +11,12 @@ export const getPrice = ({ price, preOrderPrice, isPreOrder }: Priced): { curren
     ? { current: preOrderPrice, regular: price }
     : { current: price, regular: null };
 
-/** The sensory mat's active pre-order offer (cheapest one), used in the homepage copy. */
-export const findMatOffer = (products: unknown): { current: number; regular: number } | null => {
-  if (!Array.isArray(products)) return null;
-  let best: { current: number; regular: number } | null = null;
-  for (const p of products) {
-    if (!/матт/i.test(String(p?.foodName ?? "")) || typeof p?.price !== "number") continue;
-    const { current, regular } = getPrice(p);
-    if (regular !== null && (!best || current < best.current)) best = { current, regular };
-  }
-  return best;
-};
+export type HomePrice = { key: string; label: string; price: number };
+
+/** Prices quoted in the homepage text, read from the live products so they can't go out of date. */
+export const getHomePrices = (products: unknown): HomePrice[] =>
+  PRICE_LIST.map(({ key, ids, label, fallback }) => {
+    const list: (Priced & { _id?: string })[] = Array.isArray(products) ? products : [];
+    const product = list.find((p) => typeof p?.price === "number" && (ids as readonly string[]).includes(String(p._id)));
+    return { key, label, price: product ? getPrice(product).current : fallback };
+  });

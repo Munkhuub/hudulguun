@@ -1,9 +1,7 @@
 import Image from "next/image";
 import { Check, Footprints, Plus, Puzzle, ShieldCheck, Sparkles } from "lucide-react";
 import { MESSENGER_URL, formatPrice } from "@/lib/brand";
-
-/** The mat's active pre-order price, or null when pre-order is off. */
-export type MatOffer = { current: number; regular: number } | null;
+import type { HomePrice } from "@/lib/price";
 
 // Clean, Stapelstein-like rhythm: white / light-grey sections, centred medium-weight headings.
 export const container = "mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8";
@@ -111,7 +109,7 @@ const WAYS = [
   { title: "Нүдээ боож хэлбэр дүрс таах", text: "Төсөөлөл, эргэцүүлэл, хурууны мэдрэхүй" },
 ];
 
-export const PlayWays = ({ offer }: { offer: MatOffer }) => (
+export const PlayWays = ({ prices }: { prices: HomePrice[] }) => (
   <section id="play" className="scroll-mt-24 bg-white">
     <div className={`${container} py-20 sm:py-28`}>
       <h2 className={sectionTitle}>7 хөгжилтэй арга</h2>
@@ -134,13 +132,7 @@ export const PlayWays = ({ offer }: { offer: MatOffer }) => (
           href="#products"
           className="inline-flex h-12 items-center rounded-full bg-[#1E2643] px-7 text-base font-medium text-white transition hover:bg-[#141A30]"
         >
-          Захиалах
-          {offer && (
-            <>
-              {" "}· {formatPrice(offer.current)}
-              <span className="ml-2 text-white/50 line-through">{formatPrice(offer.regular)}</span>
-            </>
-          )}
+          Захиалах · {formatPrice(prices.find((p) => p.key === "mat")?.price ?? 99000)}
         </a>
       </div>
     </div>
@@ -178,38 +170,31 @@ export const Safety = () => (
 
 /* ── FAQ ────────────────────────────────────────────────────── */
 
-const faqItems = (offer: MatOffer) => [
+const faqItems = (prices: HomePrice[]) => [
   { q: "Багцад юу багтсан бэ?", a: "6 өөр төрлийн гадаргуутай, 6 ширхэг матт нэг багцад багтана." },
   {
     q: "Ямар өнгөтэй вэ?",
     a: "Бүдэг өнгө (цайвар цэнхэр, шар, ягаан, цайвар ногоон, цайвар нил ягаан, оюу) болон Тод өнгө (цэнхэр, шар, улаан, ногоон, нил ягаан, улбар шар) гэсэн 2 сонголттой.",
   },
   { q: "Ямар материалаар хийсэн бэ?", a: "EN71 стандарттай TPE материалаар хийсэн. Хальтирдаггүй, хөнгөн, цэвэрлэхэд амар." },
-  ...(offer
-    ? [
-        {
-          q: "Урьдчилсан захиалгын үнэ хэд вэ?",
-          a: `Урьдчилсан захиалгын үнэ ${formatPrice(offer.current)} (үндсэн үнэ ${formatPrice(offer.regular)}). Хямдралтай захиалгын тоо хязгаартай.`,
-        },
-      ]
-    : []),
+  { q: "Үнэ хэд вэ?", a: `${prices.map((p) => `${p.label} ${formatPrice(p.price)}`).join(", ")}.` },
   { q: "Төлбөрөө хэрхэн төлөх вэ?", a: "Захиалга өгсний дараа дансаар шилжүүлнэ. Гүйлгээний утга дээр захиалгын дугаараа бичнэ үү." },
-  { q: "Хүргэлт хийдэг үү?", a: "Улаанбаатар хотод хүргэж өгнө. Орон нутагт унаа, автобусаар илгээнэ." },
+  { q: "Хүргэлт хийдэг үү?", a: "Улаанбаатар хот дотор хүргэлт 9,000₮. Мөн очиж авах боломжтой:\n• Яармаг, Ханбогд хотхон 402 байр\n• Жуков, Ромео Жульетта хотхон 46Б байр" },
   { q: "Бүртгүүлэхгүйгээр захиалж болох уу?", a: "Болно. Нэр, утас, хаягаа оруулаад шууд захиална." },
 ];
 
-export const Faq = ({ offer }: { offer: MatOffer }) => (
+export const Faq = ({ prices }: { prices: HomePrice[] }) => (
   <section id="faq" className="scroll-mt-24 bg-white">
     <div className={`${container} py-20 sm:py-28`}>
       <h2 className={sectionTitle}>Түгээмэл асуулт</h2>
       <div className="mx-auto mt-12 max-w-3xl border-t border-[#1E2643]/10">
-        {faqItems(offer).map((f) => (
+        {faqItems(prices).map((f) => (
           <details key={f.q} className="group border-b border-[#1E2643]/10">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-[#1E2643] sm:text-lg [&::-webkit-details-marker]:hidden">
               {f.q}
               <Plus className="size-5 shrink-0 transition-transform duration-200 group-open:rotate-45" aria-hidden />
             </summary>
-            <p className="pb-6 text-base text-[#1E2643]/70">{f.a}</p>
+            <p className="pb-6 text-base whitespace-pre-line text-[#1E2643]/70">{f.a}</p>
           </details>
         ))}
       </div>

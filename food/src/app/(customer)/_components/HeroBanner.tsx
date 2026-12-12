@@ -2,7 +2,7 @@ import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { BANNER_DESKTOP, BANNER_MOBILE, type Banner, isExternalLink } from "@/lib/banner";
 
-const DEFAULT_ALT = "Мэдрэхүйн матт — Hudul Guun";
+const DEFAULT_ALT = "Тод өнгийн 6 ширхэг мэдрэхүйн матт";
 
 /** Art-directed image: mobile crop below 640px, wide image above. */
 const BannerPicture = ({ banner }: { banner: Banner }) => {
@@ -47,23 +47,53 @@ const UploadedBanner = ({ banner }: { banner: Banner }) => {
   );
 };
 
-/**
- * Shown until an admin uploads a banner: the product photo on its own backdrop colour
- * (#F4F3F1), so it reads as one edge-to-edge banner. Links to the shop.
- */
-const DefaultBanner = () => (
-  <a href="#products" className="block w-full bg-[#F4F3F1]">
-    <div className="relative mx-auto aspect-[25/21] w-full max-w-[640px] sm:aspect-auto sm:h-[clamp(360px,42vw,600px)]">
-      <Image src="/images/mat-bright.png" alt={DEFAULT_ALT} fill priority sizes="(min-width: 640px) 640px, 100vw" className="object-contain" />
-    </div>
-  </a>
+const HeroText = () => (
+  <div>
+    <h1 className="font-display text-[2rem] leading-[1.15] font-semibold tracking-[-0.01em] text-[#1E2643] sm:text-[2.75rem] lg:text-[3.25rem]">
+      Өвөл ч гэсэн гэртээ хөдөлгөөнтэй тоглоё
+    </h1>
+    <p className="mt-4 max-w-xl text-base leading-relaxed text-[#1E2643]/75 sm:mt-5 sm:text-lg">
+      Мэдрэхүй, тэнцвэр, булчингийн хөгжлийг тоглоомоор дэмжих хэрэгслүүд. Улаанбаатар даяар хүргэлттэй.
+    </p>
+    <a
+      href="#products"
+      className="mt-6 inline-flex h-12 items-center rounded-full bg-[#1E2643] px-7 text-base font-medium text-white transition hover:bg-[#141A30] sm:mt-8"
+    >
+      Бүтээгдэхүүн үзэх
+    </a>
+    <p className="mt-5 text-sm text-[#1E2643]/70">
+      EN71 · GB 6675 стандарт · Улаанбаатарт хүргэлттэй · Messenger-ээр зөвлөгөө
+    </p>
+  </div>
 );
 
-/** The homepage hero: exactly one image banner (the active one from admin, or the built-in one). */
+/**
+ * Shown until an admin uploads a banner: headline next to the product photo on the photo's own
+ * backdrop colour (#F4F3F1). The photo is a placeholder for a real one of a child on the mat.
+ */
+const DefaultHero = () => (
+  <div className="bg-[#F4F3F1]">
+    <div className="mx-auto grid max-w-7xl items-center gap-6 px-5 py-10 sm:px-6 md:grid-cols-2 md:gap-10 md:py-14 lg:px-8">
+      <HeroText />
+      <div className="relative mx-auto aspect-[25/21] w-full max-w-[600px]">
+        <Image src="/images/mat-bright.png" alt={DEFAULT_ALT} fill priority sizes="(min-width: 768px) 600px, 100vw" className="object-contain" />
+      </div>
+    </div>
+  </div>
+);
+
+/** The homepage hero: the active admin banner with the headline below it, or the built-in hero. */
 export const HeroBanner = ({ banner }: { banner: Banner | null }) => (
   <section aria-label="Онцлох" className="w-full">
-    {/* The banner has no visible text, so the page heading lives here for SEO / screen readers. */}
-    <h1 className="sr-only">Хүүхдийн хөгжлийг дэмжих мэдрэхүйн матт — Hudul Guun</h1>
-    {banner ? <UploadedBanner banner={banner} /> : <DefaultBanner />}
+    {banner ? (
+      <>
+        <UploadedBanner banner={banner} />
+        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 lg:px-8">
+          <HeroText />
+        </div>
+      </>
+    ) : (
+      <DefaultHero />
+    )}
   </section>
 );

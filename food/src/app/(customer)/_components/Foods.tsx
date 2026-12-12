@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FoodCard } from "./FoodCard";
 import { api } from "@/axios";
 import { CategorySkeleton } from "./CategorySkeleton";
+import { getContent } from "@/lib/product-content";
 
 export type FoodsType = {
   foodName: string;
@@ -35,7 +36,8 @@ export const Foods = ({
       setLoading(true);
       setError(false);
       const response = await api.get(`/food?categoryId=${categoryId}`);
-      setFoods(response.data.food || []);
+      const products: FoodsType[] = response.data.food || [];
+      setFoods(products.map((p) => ({ ...p, foodName: getContent(p._id)?.name ?? p.foodName })));
     } catch (error) {
       console.error("Error fetching foods:", error);
       setError(true);

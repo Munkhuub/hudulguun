@@ -1,6 +1,7 @@
 import Link from "next/link";
 import FacebookIcon from "./_assets/FacebookIcon";
-import { FACEBOOK_URL, MESSENGER_URL } from "@/lib/brand";
+import InstagramIcon from "./_assets/InstagramIcon";
+import { FACEBOOK_URL, INSTAGRAM_URL, MESSENGER_URL, PHONE } from "@/lib/brand";
 
 const linkCls = "text-sm text-[#FFFFFF]/80 hover:text-[#FFFFFF] sm:text-base";
 
@@ -31,6 +32,9 @@ export const Footer = () => {
 
           <div className="flex flex-col gap-3">
             <h2 className="mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFFFF]/50 uppercase">Холбоо барих</h2>
+            <a href={PHONE.href} className={linkCls}>
+              Утас: {PHONE.label}
+            </a>
             <a href={MESSENGER_URL} target="_blank" rel="noopener noreferrer" className={linkCls}>
               Messenger
             </a>
@@ -44,6 +48,18 @@ export const Footer = () => {
               <FacebookIcon />
               Facebook
             </a>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram хуудас"
+              className={`${linkCls} flex items-center gap-2`}
+            >
+              <InstagramIcon />
+              Instagram
+            </a>
+            <h2 className="mt-4 mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFFFF]/50 uppercase">Хүргэлт</h2>
+            <p className="text-sm text-[#FFFFFF]/80 sm:text-base">Хүргэлт 9,000₮ · Очиж авах: Яармаг, Жуков</p>
           </div>
         </div>
 

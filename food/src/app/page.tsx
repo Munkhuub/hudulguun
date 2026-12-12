@@ -1,6 +1,6 @@
 import { HomePage } from "./(customer)/_components/HomePage";
 import { sanitizeBanners, type Banner } from "@/lib/banner";
-import { findMatOffer } from "@/lib/price";
+import { getHomePrices } from "@/lib/price";
 import { serverFetch } from "@/lib/server-api";
 
 export type { CategoryType } from "./(customer)/_components/HomePage";
@@ -22,18 +22,17 @@ async function getBanner(): Promise<Banner | null> {
   }
 }
 
-// Pre-order price shown in the homepage text. Null (no offer, or API down) → no price is shown.
-async function getMatOffer() {
+// Prices quoted in the homepage text.
+async function getPrices() {
   try {
     const res = await serverFetch("food", { next: { revalidate: BANNER_REVALIDATE_SECONDS } });
-    if (!res.ok) return null;
-    return findMatOffer((await res.json())?.food);
+    return getHomePrices(res.ok ? (await res.json())?.food : null);
   } catch {
-    return null;
+    return getHomePrices(null);
   }
 }
 
 export default async function Page() {
-  const [banner, matOffer] = await Promise.all([getBanner(), getMatOffer()]);
-  return <HomePage banner={banner} matOffer={matOffer} />;
+  const [banner, prices] = await Promise.all([getBanner(), getPrices()]);
+  return <HomePage banner={banner} prices={prices} />;
 }

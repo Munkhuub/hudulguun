@@ -163,8 +163,8 @@ export const Login = () => {
         <div className="h-full w-full flex items-center justify-center p-8">
           <img
             className="object-contain w-full h-full max-h-[80vh]"
-            src="/images/signUp/signup.png"
-            alt=""
+            src="/images/mat-bright.png"
+            alt="Тод өнгийн 6 ширхэг мэдрэхүйн матт"
             loading="lazy"
           />
         </div>

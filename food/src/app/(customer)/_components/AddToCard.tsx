@@ -7,6 +7,7 @@ import { MAX_QTY, useCart } from "./CartContext";
 import { ProductImage } from "@/components/ProductImage";
 import { PriceTag } from "@/components/PriceTag";
 import { getPrice } from "@/lib/price";
+import { getContent, getPhotoAlt } from "@/lib/product-content";
 
 type AddToCardProps = {
   food: FoodsType;
@@ -43,14 +44,14 @@ export const AddToCard = ({ food }: AddToCardProps) => {
       <DialogContent className="max-h-[92vh] w-[calc(100%-2rem)] overflow-y-auto rounded-3xl p-4 sm:max-w-2xl sm:p-6">
         <div className="flex flex-col gap-5 md:flex-row md:gap-6">
           <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F6F6F6] md:w-1/2">
-            <ProductImage src={food.image} alt={food.foodName} fill sizes="(min-width: 768px) 320px, 90vw" className="object-cover" />
+            <ProductImage src={food.image} alt={getPhotoAlt(food)} fill sizes="(min-width: 768px) 320px, 90vw" className="object-cover" />
           </div>
 
           <div className="flex flex-col gap-5 md:w-1/2">
             <div>
               <DialogTitle className="font-display pr-10 text-xl font-bold sm:text-2xl">{food.foodName}</DialogTitle>
               <DialogDescription className="mt-2 line-clamp-4 text-sm whitespace-pre-line text-[#1E2643]/60">
-                {food.ingredients}
+                {getContent(food._id)?.summary ?? food.ingredients}
               </DialogDescription>
               <PriceTag product={food} className="font-display mt-3 text-xl font-bold" />
             </div>

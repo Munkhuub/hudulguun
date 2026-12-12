@@ -58,7 +58,7 @@ export const UserProfile: React.FC = () => {
           className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#1E2643] text-sm font-bold text-white shadow-sm ring-2 ring-white transition hover:opacity-90"
         >
           {user.image ? (
-            <ProductImage src={user.image} alt="" fill sizes="40px" className="object-cover" />
+            <ProductImage src={user.image} alt="Профайл зураг" fill sizes="40px" className="object-cover" />
           ) : (
             (user.name || user.email || "?").trim().charAt(0).toUpperCase()
           )}
@@ -80,7 +80,7 @@ export const UserProfile: React.FC = () => {
                 {user.image ? (
                   <img
                     src={user.image}
-                    alt="Profile"
+                    alt="Профайл зураг"
                     className="w-12 h-12 rounded-full object-cover bg-gray-200 ring-2 ring-white shadow-sm"
                   />
                 ) : (
