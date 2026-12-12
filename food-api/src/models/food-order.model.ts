@@ -21,7 +21,11 @@ const orderSchema = new Schema({
   idempotencyKey: { type: String },
   customerName: { type: String, default: "" },
   phone: { type: String, default: "" },
+  deliveryMethod: { type: String, enum: ["delivery", "pickup"], default: "delivery" },
+  // Included in totalPrice.
+  deliveryFee: { type: Number, default: 0 },
   district: { type: String, default: "" },
+  // For pickup orders this holds the pickup point.
   shippingAddress: { type: String, required: false },
   note: { type: String, default: "" },
   paymentMethod: { type: String, default: "bank_transfer" },

@@ -25,6 +25,7 @@ export type ordersType = {
   user: User | null;
   _id: string;
   totalPrice: number;
+  deliveryFee?: number;
   status: string;
   createdAt: string;
   foodOrderItems: Array<{
@@ -217,7 +218,14 @@ export default function Home() {
                       {formatDate(new Date(order.createdAt), "yyyy / MM / dd")}
                     </p>
                   </th>
-                  <td className="w-40 font-medium p-4">{order.totalPrice.toLocaleString("en-US")}₮</td>
+                  <td className="w-40 font-medium p-4">
+                    {order.totalPrice.toLocaleString("en-US")}₮
+                    {!!order.deliveryFee && (
+                      <span className="block text-xs font-normal">
+                        Хүргэлт {order.deliveryFee.toLocaleString("en-US")}₮ орсон
+                      </span>
+                    )}
+                  </td>
                   <td className="w-[213.5px] text-xs p-4">
                     <AddressToggler
                       address={order.shippingAddress || order.user?.address}

@@ -14,6 +14,7 @@ import { useCart } from "../(customer)/_components/CartContext";
 import { useAuth } from "../_providers/AuthProvider";
 import { api } from "@/axios";
 import { ProductImage } from "@/components/ProductImage";
+import { COUNTRYSIDE, DELIVERY_FEE, PICKUP_POINTS, getDeliveryFee } from "@/lib/delivery";
 import { BANK, DISTRICTS, LAST_ORDER_KEY } from "./constants";
 
 const fmt = (n: number) => `${n.toLocaleString("en-US")}₮`;
@@ -24,9 +25,19 @@ const schema = z.object({
     .string()
     .transform((v) => v.replace(/[\s-]/g, ""))
     .pipe(z.string().regex(/^[0-9]{8}$/, "8 оронтой утасны дугаар оруулна уу")),
-  district: z.string().min(1, "Дүүрэг / байршлаа сонгоно уу"),
-  address: z.string().trim().min(5, "Дэлгэрэнгүй хаягаа оруулна уу").max(500),
+  deliveryMethod: z.enum(["delivery", "pickup"]),
+  pickupPoint: z.string(),
+  district: z.string(),
+  address: z.string().trim().max(500),
   note: z.string().trim().max(500).optional(),
+}).superRefine((v, ctx) => {
+  const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+  if (v.deliveryMethod === "pickup") {
+    if (!v.pickupPoint) issue("pickupPoint", "Очиж авах байршлаа сонгоно уу");
+    return;
+  }
+  if (!v.district) issue("district", "Дүүрэг / байршлаа сонгоно уу");
+  if (v.address.length < 5) issue("address", "Дэлгэрэнгүй хаягаа оруулна уу");
 });
 type FormValues = z.input<typeof schema>;
 type ParsedValues = z.output<typeof schema>;
@@ -48,18 +59,25 @@ export default function CheckoutPage() {
   const idempotencyKey = useRef<string>("");
   if (!idempotencyKey.current) idempotencyKey.current = newKey();
 
-  const total = Number(calculateTotal());
+  const itemsTotal = Number(calculateTotal());
 
   const {
     register,
     handleSubmit,
     setValue,
     getValues,
+    watch,
     formState: { errors },
   } = useForm<FormValues, unknown, ParsedValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", phone: "", district: "", address: "", note: "" },
+    defaultValues: { name: "", phone: "", deliveryMethod: "delivery", pickupPoint: "", district: "", address: "", note: "" },
   });
+
+  const [deliveryMethod, district] = watch(["deliveryMethod", "district"]);
+  const isPickup = deliveryMethod === "pickup";
+  const isCountryside = !isPickup && district === COUNTRYSIDE;
+  const deliveryFee = getDeliveryFee(deliveryMethod, district);
+  const total = itemsTotal + deliveryFee;
 
   // Prefill from the account, without overwriting what the buyer typed.
   useEffect(() => {
@@ -77,7 +95,15 @@ export default function CheckoutPage() {
       const { data } = await api.post("/orders", {
         idempotencyKey: idempotencyKey.current,
         items: cartItems.map((i) => ({ food: i.id, variant: i.variant, quantity: i.quantity })),
-        customer: values,
+        deliveryMethod: values.deliveryMethod,
+        pickupPoint: values.pickupPoint,
+        customer: {
+          name: values.name,
+          phone: values.phone,
+          district: values.district,
+          address: values.address,
+          note: values.note,
+        },
         expectedTotal: total,
       });
       try {
@@ -161,25 +187,55 @@ export default function CheckoutPage() {
                   className={inputCls}
                 />
               </Field>
-              <Field label="Дүүрэг / байршил" error={errors.district?.message}>
-                <select {...register("district")} className={inputCls}>
-                  <option value="">Сонгох</option>
-                  {DISTRICTS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Дэлгэрэнгүй хаяг" error={errors.address?.message}>
-                <textarea
-                  {...register("address")}
-                  rows={3}
-                  autoComplete="street-address"
-                  placeholder="Хороо, байр, орц, давхар, тоот"
-                  className={`${inputCls} h-auto py-3`}
-                />
-              </Field>
+              <fieldset>
+                <legend className="mb-1.5 text-sm font-semibold">Хүлээн авах хэлбэр</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Choice label="Хүргүүлэх" detail={`Улаанбаатар хот дотор ${fmt(DELIVERY_FEE)}`}>
+                    <input type="radio" value="delivery" {...register("deliveryMethod")} className={radioCls} />
+                  </Choice>
+                  <Choice label="Очиж авах" detail="Үнэгүй">
+                    <input type="radio" value="pickup" {...register("deliveryMethod")} className={radioCls} />
+                  </Choice>
+                </div>
+              </fieldset>
+
+              {isPickup ? (
+                <fieldset>
+                  <legend className="mb-1.5 text-sm font-semibold">Очиж авах байршил</legend>
+                  <div className="grid gap-2">
+                    {PICKUP_POINTS.map((p) => (
+                      <Choice key={p.id} label={p.address}>
+                        <input type="radio" value={p.id} {...register("pickupPoint")} className={radioCls} />
+                      </Choice>
+                    ))}
+                  </div>
+                  {errors.pickupPoint && (
+                    <p role="alert" className="mt-1.5 text-sm text-red-600">{errors.pickupPoint.message}</p>
+                  )}
+                </fieldset>
+              ) : (
+                <>
+                  <Field label="Дүүрэг / байршил" error={errors.district?.message}>
+                    <select {...register("district")} className={inputCls}>
+                      <option value="">Сонгох</option>
+                      {DISTRICTS.map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Дэлгэрэнгүй хаяг" error={errors.address?.message}>
+                    <textarea
+                      {...register("address")}
+                      rows={3}
+                      autoComplete="street-address"
+                      placeholder="Хороо, байр, орц, давхар, тоот"
+                      className={`${inputCls} h-auto py-3`}
+                    />
+                  </Field>
+                </>
+              )}
               <Field label="Нэмэлт тайлбар (заавал биш)" error={errors.note?.message}>
                 <textarea {...register("note")} rows={2} className={`${inputCls} h-auto py-3`} />
               </Field>
@@ -204,6 +260,18 @@ export default function CheckoutPage() {
                   </li>
                 ))}
               </ul>
+              <div className="flex flex-col gap-2 border-t border-[#1E2643]/10 pt-4 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-[#1E2643]/70">Бүтээгдэхүүн</span>
+                  <span className="font-semibold">{fmt(itemsTotal)}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-[#1E2643]/70">{isPickup ? "Очиж авах" : "Хүргэлт"}</span>
+                  <span className="text-right font-semibold">
+                    {isPickup ? "Үнэгүй" : isCountryside ? "Тусад нь тохирно" : fmt(deliveryFee)}
+                  </span>
+                </div>
+              </div>
               <div className="flex justify-between border-t border-[#1E2643]/10 pt-4 text-base">
                 <span className="font-bold">Нийт дүн</span>
                 <span className="font-display font-bold">{fmt(total)}</span>
@@ -227,6 +295,20 @@ export default function CheckoutPage() {
       </main>
       <Footer />
     </div>
+  );
+}
+
+const radioCls = "size-5 shrink-0 accent-[#1E2643]";
+
+function Choice({ label, detail, children }: { label: string; detail?: string; children: React.ReactNode }) {
+  return (
+    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-[#1E2643]/15 px-4 py-3 has-checked:border-[#1E2643] has-checked:bg-[#1E2643]/5">
+      {children}
+      <span>
+        <span className="block text-sm font-semibold">{label}</span>
+        {detail && <span className="block text-sm text-[#1E2643]/70">{detail}</span>}
+      </span>
+    </label>
   );
 }
 

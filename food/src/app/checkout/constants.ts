@@ -1,3 +1,5 @@
+import { COUNTRYSIDE } from "@/lib/delivery";
+
 export const DISTRICTS = [
   "Баянгол",
   "Баянзүрх",
@@ -8,7 +10,7 @@ export const DISTRICTS = [
   "Налайх",
   "Багануур",
   "Багахангай",
-  "Орон нутаг",
+  COUNTRYSIDE,
 ] as const;
 
 export const LAST_ORDER_KEY = "hg:lastOrder";

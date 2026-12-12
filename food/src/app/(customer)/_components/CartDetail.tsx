@@ -103,6 +103,10 @@ const CartDetail = () => {
           <span className="text-[#1E2643]/60">Бүтээгдэхүүн ({itemCount})</span>
           <span className="font-semibold">{fmt(total)}</span>
         </div>
+        <div className="flex justify-between gap-4">
+          <span className="text-[#1E2643]/60">Хүргэлт</span>
+          <span className="text-right text-[#1E2643]/60">Дараагийн алхамд сонгоно</span>
+        </div>
         <div className="mt-1 flex justify-between border-t border-[#1E2643]/10 pt-3 text-base">
           <span className="font-bold">Нийт дүн</span>
           <span className="font-display font-bold">{fmt(total)}</span>

@@ -12,6 +12,9 @@ import { BANK, LAST_ORDER_KEY, MESSENGER_URL } from "../constants";
 type LastOrder = {
   orderNumber?: string;
   totalPrice?: number;
+  deliveryMethod?: string;
+  deliveryFee?: number;
+  shippingAddress?: string;
   phone?: string;
   foodOrderItems?: { quantity: number; variant?: string }[];
 };
@@ -55,6 +58,12 @@ function SuccessContent() {
         )}
         {typeof order?.totalPrice === "number" && (
           <p className="font-display mt-1 text-xl font-bold">{fmt(order.totalPrice)}</p>
+        )}
+        {!!order?.deliveryFee && (
+          <p className="mt-1 text-sm text-[#1E2643]/70">Хүргэлтийн {fmt(order.deliveryFee)} орсон</p>
+        )}
+        {order?.deliveryMethod === "pickup" && order.shippingAddress && (
+          <p className="mt-1 text-sm text-[#1E2643]/70">{order.shippingAddress}</p>
         )}
 
         <div className="mt-6 rounded-2xl bg-[#F6F6F6] p-4 text-left text-sm">

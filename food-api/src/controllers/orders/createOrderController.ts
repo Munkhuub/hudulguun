@@ -3,6 +3,7 @@ import { randomInt } from "crypto";
 import { orderModel } from "../../models/food-order.model";
 import { foodModel } from "../../models/food.model";
 import { effectivePrice } from "../../utils/price";
+import { deliveryFee as getDeliveryFee, PICKUP_POINTS } from "../../utils/delivery";
 
 const MAX_QTY_PER_ITEM = 99;
 const PHONE_RE = /^[0-9]{8}$/;
@@ -16,6 +17,8 @@ const publicOrder = (o: any) => ({
   _id: o._id,
   orderNumber: o.orderNumber,
   totalPrice: o.totalPrice,
+  deliveryMethod: o.deliveryMethod,
+  deliveryFee: o.deliveryFee,
   status: o.status,
   createdAt: o.createdAt,
   customerName: o.customerName,
@@ -32,8 +35,12 @@ export const createOrderController = async (req, res) => {
   const items = body.items ?? body.foodOrderItems;
   const customerName = str(body.customer?.name, 80);
   const phone = str(body.customer?.phone, 20).replace(/\s|-/g, "");
-  const district = str(body.customer?.district, 60);
-  const address = str(body.customer?.address, 500);
+  const deliveryMethod = body.deliveryMethod === "pickup" ? ("pickup" as const) : ("delivery" as const);
+  const isPickup = deliveryMethod === "pickup";
+  const pickupPoint = str(body.pickupPoint, 20);
+  const pickupAddress = Object.prototype.hasOwnProperty.call(PICKUP_POINTS, pickupPoint) ? PICKUP_POINTS[pickupPoint] : "";
+  const district = isPickup ? "" : str(body.customer?.district, 60);
+  const address = isPickup ? "" : str(body.customer?.address, 500);
   const note = str(body.customer?.note, 500);
   const idempotencyKey = str(body.idempotencyKey, 100);
 
@@ -42,7 +49,8 @@ export const createOrderController = async (req, res) => {
   }
   if (customerName.length < 2) return res.status(400).json({ message: "Name is required" });
   if (!PHONE_RE.test(phone)) return res.status(400).json({ message: "Phone must be 8 digits" });
-  if (address.length < 5) return res.status(400).json({ message: "Address is required" });
+  if (isPickup && !pickupAddress) return res.status(400).json({ message: "Pickup point is required" });
+  if (!isPickup && address.length < 5) return res.status(400).json({ message: "Address is required" });
   if (idempotencyKey && idempotencyKey.length < 8) {
     return res.status(400).json({ message: "Invalid idempotency key" });
   }
@@ -94,7 +102,8 @@ export const createOrderController = async (req, res) => {
         price: effectivePrice(product),
       });
     }
-    const totalPrice = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    const deliveryFee = getDeliveryFee(deliveryMethod, district);
+    const totalPrice = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0) + deliveryFee;
 
     // The buyer confirmed a total on screen. If a price changed since, let them re-check it
     // instead of silently charging a different amount.
@@ -109,7 +118,9 @@ export const createOrderController = async (req, res) => {
       customerName,
       phone,
       district,
-      shippingAddress: district ? `${district}, ${address}` : address,
+      deliveryMethod,
+      deliveryFee,
+      shippingAddress: isPickup ? `Очиж авах: ${pickupAddress}` : district ? `${district}, ${address}` : address,
       note,
       paymentMethod: "bank_transfer",
       totalPrice,
