@@ -7,7 +7,7 @@ import { Categories } from "./Categories";
 import { Footer } from "./Footer";
 import { useEffect, useState } from "react";
 import { Foods } from "./Foods";
-import { Faq, HowToUse, PlayWays, Safety, Story } from "./HomeSections";
+import { Faq, FounderStory, HowToUse, PlayWays, RealUse, Safety, Story } from "./HomeSections";
 import type { HomePrice } from "@/lib/price";
 import { api } from "@/axios";
 import {
@@ -101,9 +101,11 @@ export function HomePage({ banner, prices }: { banner: Banner | null; prices: Ho
         </section>
 
         <Story />
+        <RealUse />
         <HowToUse />
         <PlayWays prices={prices} />
         <Safety />
+        <FounderStory />
         <Faq prices={prices} />
         <Footer />
       </div>
