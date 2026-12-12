@@ -107,7 +107,7 @@ export const createOrderController = async (req, res) => {
       paymentMethod: "bank_transfer",
       totalPrice,
       foodOrderItems: orderItems,
-      status: "Pending",
+      status: "Pending" as const,
       createdAt: now,
       updatedAt: now,
     };
