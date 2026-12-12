@@ -26,6 +26,7 @@ type CategoryEditProps = {
   food: FoodsTypeCategory;
   categoryId: string;
   getFoods: () => Promise<void>;
+  onProductMoved: () => Promise<void>;
 };
 
 const formSchema = z.object({
@@ -39,7 +40,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export const EditFood = ({ food, categoryId, getFoods }: CategoryEditProps) => {
+export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: CategoryEditProps) => {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -70,7 +71,7 @@ export const EditFood = ({ food, categoryId, getFoods }: CategoryEditProps) => {
 
       toast.success("Бүтээгдэхүүн шинэчлэгдлээ");
       setOpen(false);
-      await getFoods();
+      await (category === categoryId ? getFoods() : onProductMoved());
     } catch (error) {
       console.error("Failed to update food:", error);
       toast.error("Бүтээгдэхүүн шинэчилж чадсангүй");
