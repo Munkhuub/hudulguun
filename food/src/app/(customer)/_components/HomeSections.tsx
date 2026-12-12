@@ -74,10 +74,10 @@ export const Story = () => (
 /* ── Real use: photos of the founder's children (no faces) ── */
 
 const PHOTOS = [
-  { src: "/images/real/crawl-path.jpg", alt: "Нярай хүүхэд өнгө өнгийн мэдрэхүйн маттан замаар мөлхөж байна", caption: "Мөлхөж эхэлсэн үеэс" },
-  { src: "/images/real/hand-texture.jpg", alt: "Хүүхэд гараараа маттын овгор гадаргууг тэмтэрч байна", caption: "Гараараа мэдэрнэ" },
-  { src: "/images/real/mat-explore.jpg", alt: "Хүүхэд маттын хавтанг өргөж, ар талыг нь сонирхож байна", caption: "Өөрөө судална" },
-  { src: "/images/real/sitting-play.jpg", alt: "Хүүхэд шалан дээр суугаад цэнхэр маттаар тоглож байна", caption: "Гэртээ, өдөр бүр" },
+  { src: "/images/real/1-hol-matt-deer.jpg", alt: "Хүүхэд хөл нүцгэн мэдрэхүйн матт дээр гишгэж байна", caption: "Хөлөөрөө мэдэрнэ" },
+  { src: "/images/real/2-matt-deer-togloh.jpg", alt: "Хүүхэд гэртээ өнгө өнгийн мэдрэхүйн маттан замаар тоглож байна", caption: "Гэртээ, өдөр бүр" },
+  { src: "/images/real/3-scooter-board.jpg", alt: "Хүүхэд дугуйт суурин дээр хэвтэж, гараараа түлхэн тоглож байна", caption: "Дугуйт суурь" },
+  { src: "/images/real/4-tentsveriin-chuluu.jpg", alt: "Солонгын өнгийн тэнцвэрийн чулууг давхарлан өрж байна", caption: "Тэнцвэрийн чулуу" },
 ];
 
 export const RealUse = () => (
@@ -85,8 +85,7 @@ export const RealUse = () => (
     <div className={`${container} py-20 sm:py-28`}>
       <h2 className={sectionTitle}>Гэртээ ингэж тоглодог</h2>
       <p className={sectionLead}>
-        Бяцхан хүүхдүүд эхлээд оймстой алхаж дасаад, дараа нь хөл нүцгэн гишгэнэ. Өөр өөр гадаргуу дээр алхах нь тэнцвэр,
-        мэдрэхүй, хөдөлгөөний зохицуулалтыг дэмждэг.
+        Мэдрэхүйн матт, тэнцвэрийн чулуу, дугуйт суурь — гэртээ хөдөлгөөнтэй тоглож, мэдрэхүй, тэнцвэр, булчингаа хөгжүүлнэ.
       </p>
       <ul className="mx-auto mt-12 grid max-w-6xl grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
         {PHOTOS.map((p) => (
