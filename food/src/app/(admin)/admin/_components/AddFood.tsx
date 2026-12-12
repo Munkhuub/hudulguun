@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { api } from "@/axios";
 import { parseVariants, VARIANTS_HINT } from "./variants";
+import { preOrderError } from "./pre-order";
 
 const UPLOAD_PRESET = "foodWebApp";
 const CLOUD_NAME = "dpbmpprw5";
@@ -36,6 +37,8 @@ export const AddFood = ({
   const [open, setOpen] = useState(false);
   const [foodName, setFoodName] = useState("");
   const [price, setPrice] = useState("");
+  const [isPreOrder, setIsPreOrder] = useState(false);
+  const [preOrderPrice, setPreOrderPrice] = useState("");
   const [ingredients, setТайлбар] = useState("");
   const [variants, setVariants] = useState("");
 
@@ -81,6 +84,11 @@ export const AddFood = ({
   };
 
   const handleCreate = async () => {
+    const preOrderProblem = preOrderError(isPreOrder, preOrderPrice, Number(price));
+    if (preOrderProblem) {
+      toast.error(preOrderProblem);
+      return;
+    }
     try {
       setLoading(true);
 
@@ -93,6 +101,8 @@ export const AddFood = ({
       await api.post("/food/oneFood", {
         foodName,
         price: Number(price),
+        isPreOrder,
+        preOrderPrice: preOrderPrice ? Number(preOrderPrice) : null,
         image: deployedImg,
         ingredients,
         variants: parseVariants(variants),
@@ -104,6 +114,8 @@ export const AddFood = ({
       setOpen(false);
       setFoodName("");
       setPrice("");
+      setIsPreOrder(false);
+      setPreOrderPrice("");
       setТайлбар("");
       setVariants("");
       setDeployedImg("");
@@ -157,6 +169,26 @@ export const AddFood = ({
                 onChange={(e) => setPrice(e.target.value)}
               />
             </div>
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={isPreOrder}
+                onChange={(e) => setIsPreOrder(e.target.checked)}
+                className="size-5 accent-[#1E2643]"
+              />
+              Урьдчилсан захиалга
+            </label>
+            {isPreOrder && (
+              <Input
+                type="number"
+                value={preOrderPrice}
+                aria-label="Урьдчилсан захиалгын үнэ (₮)"
+                placeholder="Урьдчилсан захиалгын үнэ (₮)"
+                onChange={(e) => setPreOrderPrice(e.target.value)}
+              />
+            )}
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="ingredients" className="text-left">

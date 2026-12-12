@@ -1,6 +1,9 @@
 import Image from "next/image";
 import { Check, Footprints, Plus, Puzzle, ShieldCheck, Sparkles } from "lucide-react";
-import { MESSENGER_URL, PRE_ORDER_PRICE, REGULAR_PRICE, formatPrice } from "@/lib/brand";
+import { MESSENGER_URL, formatPrice } from "@/lib/brand";
+
+/** The mat's active pre-order price, or null when pre-order is off. */
+export type MatOffer = { current: number; regular: number } | null;
 
 // Clean, Stapelstein-like rhythm: white / light-grey sections, centred medium-weight headings.
 export const container = "mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8";
@@ -108,7 +111,7 @@ const WAYS = [
   { title: "Нүдээ боож хэлбэр дүрс таах", text: "Төсөөлөл, эргэцүүлэл, хурууны мэдрэхүй" },
 ];
 
-export const PlayWays = () => (
+export const PlayWays = ({ offer }: { offer: MatOffer }) => (
   <section id="play" className="scroll-mt-24 bg-white">
     <div className={`${container} py-20 sm:py-28`}>
       <h2 className={sectionTitle}>7 хөгжилтэй арга</h2>
@@ -131,8 +134,13 @@ export const PlayWays = () => (
           href="#products"
           className="inline-flex h-12 items-center rounded-full bg-[#1E2643] px-7 text-base font-medium text-white transition hover:bg-[#141A30]"
         >
-          Захиалах · {formatPrice(PRE_ORDER_PRICE)}
-          <span className="ml-2 text-white/50 line-through">{formatPrice(REGULAR_PRICE)}</span>
+          Захиалах
+          {offer && (
+            <>
+              {" "}· {formatPrice(offer.current)}
+              <span className="ml-2 text-white/50 line-through">{formatPrice(offer.regular)}</span>
+            </>
+          )}
         </a>
       </div>
     </div>
@@ -170,28 +178,32 @@ export const Safety = () => (
 
 /* ── FAQ ────────────────────────────────────────────────────── */
 
-const FAQ = [
+const faqItems = (offer: MatOffer) => [
   { q: "Багцад юу багтсан бэ?", a: "6 өөр төрлийн гадаргуутай, 6 ширхэг матт нэг багцад багтана." },
   {
     q: "Ямар өнгөтэй вэ?",
     a: "Бүдэг өнгө (цайвар цэнхэр, шар, ягаан, цайвар ногоон, цайвар нил ягаан, оюу) болон Тод өнгө (цэнхэр, шар, улаан, ногоон, нил ягаан, улбар шар) гэсэн 2 сонголттой.",
   },
   { q: "Ямар материалаар хийсэн бэ?", a: "EN71 стандарттай TPE материалаар хийсэн. Хальтирдаггүй, хөнгөн, цэвэрлэхэд амар." },
-  {
-    q: "Урьдчилсан захиалгын үнэ хэд вэ?",
-    a: `Урьдчилсан захиалгын үнэ ${formatPrice(PRE_ORDER_PRICE)} (үндсэн үнэ ${formatPrice(REGULAR_PRICE)}). Хямдралтай захиалгын тоо хязгаартай.`,
-  },
+  ...(offer
+    ? [
+        {
+          q: "Урьдчилсан захиалгын үнэ хэд вэ?",
+          a: `Урьдчилсан захиалгын үнэ ${formatPrice(offer.current)} (үндсэн үнэ ${formatPrice(offer.regular)}). Хямдралтай захиалгын тоо хязгаартай.`,
+        },
+      ]
+    : []),
   { q: "Төлбөрөө хэрхэн төлөх вэ?", a: "Захиалга өгсний дараа дансаар шилжүүлнэ. Гүйлгээний утга дээр захиалгын дугаараа бичнэ үү." },
   { q: "Хүргэлт хийдэг үү?", a: "Улаанбаатар хотод хүргэж өгнө. Орон нутагт унаа, автобусаар илгээнэ." },
   { q: "Бүртгүүлэхгүйгээр захиалж болох уу?", a: "Болно. Нэр, утас, хаягаа оруулаад шууд захиална." },
 ];
 
-export const Faq = () => (
+export const Faq = ({ offer }: { offer: MatOffer }) => (
   <section id="faq" className="scroll-mt-24 bg-white">
     <div className={`${container} py-20 sm:py-28`}>
       <h2 className={sectionTitle}>Түгээмэл асуулт</h2>
       <div className="mx-auto mt-12 max-w-3xl border-t border-[#1E2643]/10">
-        {FAQ.map((f) => (
+        {faqItems(offer).map((f) => (
           <details key={f.q} className="group border-b border-[#1E2643]/10">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-[#1E2643] sm:text-lg [&::-webkit-details-marker]:hidden">
               {f.q}

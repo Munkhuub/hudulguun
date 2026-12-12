@@ -9,6 +9,8 @@ export type FoodsType = {
   image: string;
   category: { categoryName: string };
   price: number;
+  preOrderPrice?: number | null;
+  isPreOrder?: boolean;
   _id: string;
   variants?: string[];
 };

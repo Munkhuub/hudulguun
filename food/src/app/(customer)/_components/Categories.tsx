@@ -24,7 +24,7 @@ export const Categories = ({
         Бүтээгдэхүүн
       </h2>
       <p className="mx-auto mt-4 max-w-2xl text-center text-base text-[#1E2643]/70 sm:text-lg">
-        Тоглож хөгжих хэрэгслүүд — урьдчилсан захиалгын үнээр.
+        Тоглож хөгжих хэрэгслүүд.
       </p>
 
       {/* A filter with a single category is noise — only show it when there's a choice. */}

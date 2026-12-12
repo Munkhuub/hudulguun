@@ -21,6 +21,7 @@ import { FoodEditDeleteButton } from "./FoodEditDeleteButton";
 import { api } from "@/axios";
 import { toast } from "sonner";
 import { parseVariants, VARIANTS_HINT } from "./variants";
+import { preOrderError } from "./pre-order";
 
 type CategoryEditProps = {
   food: FoodsTypeCategory;
@@ -36,6 +37,11 @@ const formSchema = z.object({
   price: z.number().positive("Үнэ 0-ээс их байх ёстой"),
   categoryId: z.string().min(1, "Ангилал сонгоно уу"),
   image: z.string().url("Зураг оруулна уу"),
+  isPreOrder: z.boolean(),
+  preOrderPrice: z.string(),
+}).superRefine((v, ctx) => {
+  const message = preOrderError(v.isPreOrder, v.preOrderPrice, v.price);
+  if (message) ctx.addIssue({ code: "custom", path: ["preOrderPrice"], message });
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -59,6 +65,8 @@ export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: Categor
       price: food.price,
       categoryId: categoryId,
       image: food.image || "",
+      isPreOrder: food.isPreOrder ?? false,
+      preOrderPrice: food.preOrderPrice ? String(food.preOrderPrice) : "",
     },
   });
 
@@ -66,8 +74,13 @@ export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: Categor
     try {
       setLoading(true);
 
-      const { categoryId: category, variants, ...rest } = data;
-      await api.put(`/food/${food._id}`, { ...rest, category, variants: parseVariants(variants) });
+      const { categoryId: category, variants, preOrderPrice, ...rest } = data;
+      await api.put(`/food/${food._id}`, {
+        ...rest,
+        category,
+        variants: parseVariants(variants),
+        preOrderPrice: preOrderPrice ? Number(preOrderPrice) : null,
+      });
 
       toast.success("Бүтээгдэхүүн шинэчлэгдлээ");
       setOpen(false);
@@ -101,7 +114,7 @@ export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: Categor
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-[472px] text-[14px]">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[472px] text-[14px]">
         <DialogHeader>
           <DialogTitle>Бүтээгдэхүүн засах</DialogTitle>
         </DialogHeader>
@@ -118,7 +131,7 @@ export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: Categor
               <Input
                 id="foodName"
                 {...register("foodName")}
-                className={`w-[288px] ${
+                className={`w-full max-w-[288px] ${
                   errors.foodName ? "border-red-500" : ""
                 }`}
               />
@@ -137,7 +150,7 @@ export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: Categor
             >
               Ангилал
             </Label>
-            <div className="col-span-3 w-[288px] text-xs">
+            <div className="col-span-3 w-full max-w-[288px] text-xs">
               <CategorySelect
                 selectedValue={watch("categoryId")}
                 onValueChange={handleCategoryChange}
@@ -161,7 +174,7 @@ export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: Categor
               <textarea
                 id="ingredients"
                 {...register("ingredients")}
-                className={`w-[288px] h-[80px] border rounded-md py-2 px-3 ${
+                className={`w-full max-w-[288px] h-[80px] border rounded-md py-2 px-3 ${
                   errors.ingredients ? "border-red-500" : "border-input"
                 }`}
               />
@@ -182,9 +195,9 @@ export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: Categor
                 id="variants"
                 {...register("variants")}
                 placeholder="Бүдэг өнгө, Тод өнгө"
-                className="w-[288px] h-9 border border-input rounded-md px-3 text-sm"
+                className="w-full max-w-[288px] h-9 border border-input rounded-md px-3 text-sm"
               />
-              <p className="mt-1 w-[288px] text-xs text-[#71717A]">{VARIANTS_HINT}</p>
+              <p className="mt-1 w-full max-w-[288px] text-xs text-[#71717A]">{VARIANTS_HINT}</p>
             </div>
           </div>
 
@@ -201,12 +214,34 @@ export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: Categor
                 type="number"
                 step="0.01"
                 {...register("price", { valueAsNumber: true })}
-                className={`w-[288px] ${errors.price ? "border-red-500" : ""}`}
+                className={`w-full max-w-[288px] ${errors.price ? "border-red-500" : ""}`}
               />
               {errors.price && (
                 <p className="text-red-500 text-sm mt-1">
                   {errors.price.message}
                 </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 items-start gap-4">
+            <Label htmlFor="preOrderPrice" className="text-right text-[#71717A] text-xs mt-1">
+              Урьдчилсан захиалга
+            </Label>
+            <div className="col-span-3 flex flex-col gap-2">
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" {...register("isPreOrder")} className="size-5 accent-[#1E2643]" />
+                Хямдралтай үнээр зарах
+              </label>
+              <Input
+                id="preOrderPrice"
+                type="number"
+                placeholder="Урьдчилсан захиалгын үнэ (₮)"
+                {...register("preOrderPrice")}
+                className={`w-full max-w-[288px] ${errors.preOrderPrice ? "border-red-500" : ""}`}
+              />
+              {errors.preOrderPrice && (
+                <p className="text-red-500 text-sm">{errors.preOrderPrice.message}</p>
               )}
             </div>
           </div>

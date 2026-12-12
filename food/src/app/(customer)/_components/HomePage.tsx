@@ -7,7 +7,7 @@ import { Categories } from "./Categories";
 import { Footer } from "./Footer";
 import { useEffect, useState } from "react";
 import { Foods } from "./Foods";
-import { Faq, HowToUse, PlayWays, Safety, Story } from "./HomeSections";
+import { Faq, HowToUse, PlayWays, Safety, Story, type MatOffer } from "./HomeSections";
 import { api } from "@/axios";
 import {
   CategoriesSkeleton,
@@ -19,7 +19,7 @@ export type CategoryType = {
   _id: string;
 };
 
-export function HomePage({ banner }: { banner: Banner | null }) {
+export function HomePage({ banner, matOffer }: { banner: Banner | null; matOffer: MatOffer }) {
   const [category, setCategory] = useState<CategoryType[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [loading, setLoading] = useState(true);
@@ -101,9 +101,9 @@ export function HomePage({ banner }: { banner: Banner | null }) {
 
         <Story />
         <HowToUse />
-        <PlayWays />
+        <PlayWays offer={matOffer} />
         <Safety />
-        <Faq />
+        <Faq offer={matOffer} />
         <Footer />
       </div>
     </div>

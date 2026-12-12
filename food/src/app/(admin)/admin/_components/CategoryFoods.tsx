@@ -16,6 +16,8 @@ export type FoodsTypeCategory = {
   image: string;
   category: { categoryName: string };
   price: number;
+  preOrderPrice?: number | null;
+  isPreOrder?: boolean;
   variants?: string[];
 };
 

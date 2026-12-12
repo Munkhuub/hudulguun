@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { EditFood } from "./EditFood";
 import { FoodsTypeCategory } from "./CategoryFoods";
+import { PriceTag } from "@/components/PriceTag";
 
 type FoodCardProps = {
   food: FoodsTypeCategory;
@@ -29,10 +30,8 @@ export const FoodCard = ({ food, categoryId, getFoods, onProductMoved }: FoodCar
             <h3 className="text-xs sm:text-[14px] md:text-base lg:text-lg text-[#EF4444] font-semibold leading-tight flex-1 min-w-0">
               {food.foodName}
             </h3>
-            <p className="text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap flex-shrink-0">
-              {food.price.toLocaleString("en-US")}₮
-            </p>
           </div>
+          <PriceTag product={food} className="text-sm md:text-base font-semibold" />
           <p className="text-xs sm:text-sm md:text-sm leading-relaxed line-clamp-2 text-gray-600">
             {food.ingredients}
           </p>

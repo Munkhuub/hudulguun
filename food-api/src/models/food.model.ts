@@ -9,6 +9,15 @@ const foodSchema = new Schema({
     type: Number,
     required: true,
   },
+  // While isPreOrder is on, customers pay preOrderPrice instead of price.
+  preOrderPrice: {
+    type: Number,
+    default: null,
+  },
+  isPreOrder: {
+    type: Boolean,
+    default: false,
+  },
   image: {
     type: String,
     required: true,

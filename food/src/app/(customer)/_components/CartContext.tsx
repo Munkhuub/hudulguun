@@ -1,6 +1,8 @@
 "use client";
-import React, { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import { toast } from "sonner";
+import { api } from "@/axios";
+import { getPrice } from "@/lib/price";
 import { FoodsType } from "./Foods";
 
 export interface CartItem {
@@ -25,6 +27,8 @@ interface CartContextType {
   updateQuantity: (key: string, newQuantity: number) => void;
   calculateTotal: () => string;
   clearCart: () => void;
+  /** Re-reads prices from the API and drops deleted products. Resolves to true if anything changed. */
+  syncCart: () => Promise<boolean>;
 }
 
 // Must match MAX_QTY_PER_ITEM in food-api createOrderController.
@@ -84,13 +88,44 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [cartItems, hydrated]);
 
+  const cartRef = useRef(cartItems);
+  cartRef.current = cartItems;
+
+  const syncCart = useCallback(async () => {
+    if (cartRef.current.length === 0) return false;
+    const { data } = await api.get("/food");
+    if (!Array.isArray(data?.food)) return false;
+    const prices = new Map<string, number>(
+      (data.food as FoodsType[]).map((f) => [f._id, getPrice(f).current])
+    );
+    const isStale = (i: CartItem) => prices.get(i.id) !== i.price;
+    if (!cartRef.current.some(isStale)) return false;
+    setCartItems((prev) =>
+      prev.filter((i) => prices.has(i.id)).map((i) => ({ ...i, price: prices.get(i.id) ?? i.price }))
+    );
+    return true;
+  }, []);
+
+  // A saved cart can be days old: refresh its prices once after loading it.
+  useEffect(() => {
+    if (!hydrated) return;
+    syncCart()
+      .then((changed) => {
+        if (changed) toast("Таны сагсан дахь бүтээгдэхүүн, үнэ шинэчлэгдлээ");
+      })
+      .catch(() => {
+        // Offline: keep the saved prices. The API re-checks the total when ordering.
+      });
+  }, [hydrated, syncCart]);
+
   const addToCart = (food: FoodsType, quantity: number, variant = "") => {
     const key = lineKey(food._id, variant);
+    const price = getPrice(food).current;
     setCartItems((prev) => {
       const existing = prev.find((i) => i.key === key);
       if (existing) {
         return prev.map((i) =>
-          i.key === key ? { ...i, quantity: Math.min(i.quantity + quantity, MAX_QTY) } : i
+          i.key === key ? { ...i, price, quantity: Math.min(i.quantity + quantity, MAX_QTY) } : i
         );
       }
       return [
@@ -100,7 +135,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
           id: food._id,
           variant,
           foodName: food.foodName,
-          price: food.price,
+          price,
           quantity: Math.min(quantity, MAX_QTY),
           image: food.image,
           ingredients: food.ingredients,
@@ -138,7 +173,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <CartContext.Provider
-      value={{ cartItems, hydrated, addToCart, removeItem, removeProducts, updateQuantity, calculateTotal, clearCart }}
+      value={{ cartItems, hydrated, addToCart, removeItem, removeProducts, updateQuantity, calculateTotal, clearCart, syncCart }}
     >
       {children}
     </CartContext.Provider>

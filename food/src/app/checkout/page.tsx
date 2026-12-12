@@ -41,7 +41,7 @@ const inputCls =
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cartItems, hydrated, calculateTotal, clearCart, removeProducts } = useCart();
+  const { cartItems, hydrated, calculateTotal, clearCart, removeProducts, syncCart } = useCart();
   const { user } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   // One key per checkout attempt: a double tap or a retry after a timeout returns the same order.
@@ -78,6 +78,7 @@ export default function CheckoutPage() {
         idempotencyKey: idempotencyKey.current,
         items: cartItems.map((i) => ({ food: i.id, variant: i.variant, quantity: i.quantity })),
         customer: values,
+        expectedTotal: total,
       });
       try {
         sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(data.order));
@@ -93,6 +94,9 @@ export default function CheckoutPage() {
       if (res?.status === 409 && Array.isArray(res.data?.missing)) {
         removeProducts(res.data.missing.map(String));
         toast.error("Зарим бүтээгдэхүүн дууссан тул сагснаас хасагдлаа. Шалгаад дахин захиална уу.");
+      } else if (res?.status === 409 && msg === "Price changed") {
+        await syncCart().catch(() => false);
+        toast.error("Үнэ өөрчлөгдсөн байна. Шинэ дүнгээ шалгаад дахин баталгаажуулна уу.");
       } else if (res?.status === 400 && msg === "Please choose a variant") {
         if (res.data?.product) removeProducts([String(res.data.product)]);
         toast.error("Өнгөө сонгоогүй бүтээгдэхүүн хасагдлаа. Өнгөө сонгоод дахин нэмнэ үү.");

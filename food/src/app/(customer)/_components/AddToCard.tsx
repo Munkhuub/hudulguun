@@ -5,6 +5,8 @@ import { useState } from "react";
 import { FoodsType } from "./Foods";
 import { MAX_QTY, useCart } from "./CartContext";
 import { ProductImage } from "@/components/ProductImage";
+import { PriceTag } from "@/components/PriceTag";
+import { getPrice } from "@/lib/price";
 
 type AddToCardProps = {
   food: FoodsType;
@@ -50,7 +52,7 @@ export const AddToCard = ({ food }: AddToCardProps) => {
               <DialogDescription className="mt-2 line-clamp-4 text-sm whitespace-pre-line text-[#1E2643]/60">
                 {food.ingredients}
               </DialogDescription>
-              <p className="font-display mt-3 text-xl font-bold">{fmt(food.price)}</p>
+              <PriceTag product={food} className="font-display mt-3 text-xl font-bold" />
             </div>
 
             {variants.length > 0 && (
@@ -109,7 +111,7 @@ export const AddToCard = ({ food }: AddToCardProps) => {
                 handleOpenChange(false);
               }}
             >
-              Сагсанд нэмэх · {fmt(food.price * quantity)}
+              Сагсанд нэмэх · {fmt(getPrice(food).current * quantity)}
             </Button>
           </div>
         </div>

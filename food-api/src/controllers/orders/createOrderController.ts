@@ -2,6 +2,7 @@ import { isValidObjectId } from "mongoose";
 import { randomInt } from "crypto";
 import { orderModel } from "../../models/food-order.model";
 import { foodModel } from "../../models/food.model";
+import { effectivePrice } from "../../utils/price";
 
 const MAX_QTY_PER_ITEM = 99;
 const PHONE_RE = /^[0-9]{8}$/;
@@ -72,7 +73,7 @@ export const createOrderController = async (req, res) => {
     }
 
     const ids = [...new Set([...lines.values()].map((l) => l.food))];
-    const products = await foodModel.find({ _id: { $in: ids } }).select("price variants");
+    const products = await foodModel.find({ _id: { $in: ids } }).select("price preOrderPrice isPreOrder variants");
     const byId = new Map(products.map((p) => [String(p._id), p]));
     const missing = ids.filter((id) => !byId.has(id));
     if (missing.length) {
@@ -90,10 +91,16 @@ export const createOrderController = async (req, res) => {
         food: line.food,
         variant: variants.length ? line.variant : "",
         quantity: line.quantity,
-        price: product.price,
+        price: effectivePrice(product),
       });
     }
     const totalPrice = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+
+    // The buyer confirmed a total on screen. If a price changed since, let them re-check it
+    // instead of silently charging a different amount.
+    if (body.expectedTotal !== undefined && Number(body.expectedTotal) !== totalPrice) {
+      return res.status(409).json({ message: "Price changed", totalPrice });
+    }
 
     const now = new Date();
     const doc = {

@@ -1,10 +1,7 @@
-// Shared brand constants for the storefront (links, launch prices, variant swatches).
+// Shared brand constants for the storefront (links, variant swatches).
 
 export const FACEBOOK_URL = "https://www.facebook.com/Hudulguunmn";
 export const MESSENGER_URL = "https://m.me/Hudulguunmn";
-
-export const PRE_ORDER_PRICE = 89000;
-export const REGULAR_PRICE = 99000;
 
 export const formatPrice = (n: number) => `${n.toLocaleString("en-US")}₮`;
 
