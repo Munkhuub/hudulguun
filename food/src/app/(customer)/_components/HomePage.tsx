@@ -8,6 +8,7 @@ import { Footer } from "./Footer";
 import { useEffect, useState } from "react";
 import { Foods } from "./Foods";
 import { Faq, HowToUse, PlayWays, Safety, Story } from "./HomeSections";
+import { PlayIdeas } from "./PlayIdeas";
 import type { HomePrice } from "@/lib/price";
 import { api } from "@/axios";
 import {
@@ -101,6 +102,7 @@ export function HomePage({ banner, prices }: { banner: Banner | null; prices: Ho
         </section>
 
         <Story />
+        <PlayIdeas />
         <HowToUse />
         <PlayWays prices={prices} />
         <Safety />
