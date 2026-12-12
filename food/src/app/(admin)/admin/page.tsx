@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { CategoryFoods } from "./_components/CategoryFoods";
 import { useAuth } from "@/app/_providers/AuthProvider";
 import { api } from "@/axios";
+import { toast } from "sonner";
 import { UserProfile } from "@/app/(customer)/_components/UserProfile";
 import { CategorySkeleton } from "@/app/(customer)/_components/CategorySkeleton";
 
@@ -17,17 +18,19 @@ export default function Home() {
   const [categories, setCategories] = useState<CategoryType[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [adminLoading, setAdminLoading] = useState(true);
+  // Bumped when a product moves to another category, so every product list reloads.
+  const [listVersion, setListVersion] = useState(0);
 
   const { user } = useAuth();
 
+  // The skeleton only shows on first load; later refreshes keep the page (and open dialogs) in place.
   const getCategories = async () => {
     try {
-      setAdminLoading(true);
       const { data } = await api.get("/category");
       setCategories(data.categories);
     } catch (error) {
       console.error("Error fetching categories:", error);
-      setCategories([]);
+      toast.error("Ангилал ачааллаж чадсангүй. Хуудсаа дахин ачаална уу.");
     } finally {
       setAdminLoading(false);
     }
@@ -36,6 +39,11 @@ export default function Home() {
   useEffect(() => {
     getCategories();
   }, []);
+
+  const handleProductMoved = async () => {
+    await getCategories(); // also refreshes the product counts
+    setListVersion((v) => v + 1);
+  };
 
   const handleAllDishesClick = () => {
     setSelectedCategory("");
@@ -113,10 +121,14 @@ export default function Home() {
             })
             .map(({ _id, categoryName }) => (
               <div
-                key={_id}
+                key={`${_id}-${listVersion}`}
                 className="border-b border-gray-100 last:border-b-0 pb-4 sm:pb-6 last:pb-0"
               >
-                <CategoryFoods categoryId={_id} categoryName={categoryName} />
+                <CategoryFoods
+                  categoryId={_id}
+                  categoryName={categoryName}
+                  onProductMoved={handleProductMoved}
+                />
               </div>
             ))}
         </div>

@@ -6,9 +6,10 @@ type FoodCardProps = {
   food: FoodsTypeCategory;
   categoryId: string;
   getFoods: () => Promise<void>;
+  onProductMoved: () => Promise<void>;
 };
 
-export const FoodCard = ({ food, categoryId, getFoods }: FoodCardProps) => {
+export const FoodCard = ({ food, categoryId, getFoods, onProductMoved }: FoodCardProps) => {
   return (
     <Card className="w-full max-w-[320px] p-0">
       <CardContent className="p-3 sm:p-4 md:p-5 rounded-[20px] flex flex-col gap-2 sm:gap-3 relative">
@@ -17,7 +18,12 @@ export const FoodCard = ({ food, categoryId, getFoods }: FoodCardProps) => {
           alt={food?.foodName ?? ""}
           className="h-[100px] sm:h-[127px] md:h-[140px] lg:h-[160px] w-full object-cover rounded-xl"
         />
-        <EditFood food={food} categoryId={categoryId} getFoods={getFoods} />
+        <EditFood
+          food={food}
+          categoryId={categoryId}
+          getFoods={getFoods}
+          onProductMoved={onProductMoved}
+        />
         <div className="flex flex-col gap-2">
           <div className="flex justify-between items-start gap-2">
             <h3 className="text-xs sm:text-[14px] md:text-base lg:text-lg text-[#EF4444] font-semibold leading-tight flex-1 min-w-0">

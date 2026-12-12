@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AddCategory } from "./AddCategory";
+import { ManageCategories } from "./ManageCategories";
 import { CategoryType } from "../page";
 import { api } from "@/axios";
 
@@ -9,7 +10,7 @@ type allFood = {
   countAllFood: number;
 };
 type CategoryProps = {
-  getCategories: () => void;
+  getCategories: () => Promise<void>;
   handleAllDishes: () => void;
   categories: CategoryType[];
   setSelectedCategory: React.Dispatch<React.SetStateAction<string>>;
@@ -116,6 +117,13 @@ export const CategoryMenu = ({
             <Plus className="text-white size-4" />
           </Button>
         )}
+        <ManageCategories
+          categories={categories}
+          getCategories={getCategories}
+          onDeleted={(id) => {
+            if (id === selectedCategory) setSelectedCategory("");
+          }}
+        />
       </div>
       {showInput && (
         <AddCategory

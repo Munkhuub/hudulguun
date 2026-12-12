@@ -6,6 +6,7 @@ import { api } from "@/axios";
 type CategoryFoodsProps = {
   categoryId: string;
   categoryName: string;
+  onProductMoved: () => Promise<void>;
 };
 
 export type FoodsTypeCategory = {
@@ -21,6 +22,7 @@ export type FoodsTypeCategory = {
 export const CategoryFoods = ({
   categoryId,
   categoryName,
+  onProductMoved,
 }: CategoryFoodsProps) => {
   const [foods, setFoods] = useState<FoodsTypeCategory[]>([]);
 
@@ -56,6 +58,7 @@ export const CategoryFoods = ({
             food={food}
             categoryId={categoryId}
             getFoods={getFoods}
+            onProductMoved={onProductMoved}
           />
         ))}
       </div>

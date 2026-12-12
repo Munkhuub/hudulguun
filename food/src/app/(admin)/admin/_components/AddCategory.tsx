@@ -2,6 +2,7 @@ import { api } from "@/axios";
 import { Button } from "@/components/ui/button";
 import { XIcon } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 type AddCategoryProps = {
   getCategories: () => void;
@@ -14,14 +15,14 @@ export const AddCategory = ({
   setSuccessMessage,
 }: AddCategoryProps) => {
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [pending, setPending] = useState(false);
   const addCategory = async () => {
+    if (!newCategoryName.trim() || pending) return;
+    setPending(true);
     try {
-      if (!newCategoryName.trim()) return;
-
-      const response = await api.post("/category", {
+      await api.post("/category", {
         categories: [{ categoryName: newCategoryName }],
       });
-      console.log(response.data);
 
       setNewCategoryName("");
       setShowInput(false);
@@ -33,6 +34,9 @@ export const AddCategory = ({
       getCategories();
     } catch (error) {
       console.error("Failed to add category:", error);
+      toast.error("Ангилал нэмж чадсангүй. Дахин оролдоно уу.");
+    } finally {
+      setPending(false);
     }
   };
   return (
@@ -65,6 +69,7 @@ export const AddCategory = ({
 
         <Button
           onClick={addCategory}
+          disabled={pending || !newCategoryName.trim()}
           className=" text-white px-4 py-[10px] rounded-lg text-sm w-[123px] ml-auto "
         >
           Нэмэх
