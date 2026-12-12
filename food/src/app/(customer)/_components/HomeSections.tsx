@@ -71,47 +71,33 @@ export const Story = () => (
   </section>
 );
 
-/* ── Real use: short videos (no children's faces) ───────────── */
+/* ── Real use: photos of the founder's children (no faces) ── */
 
-const VIDEOS = [
-  {
-    src: "/videos/socks-first.mp4",
-    poster: "/videos/socks-first.jpg",
-    title: "Эхлээд оймстой алхуулж дасгаарай",
-    text: "Бяцхан хүүхдүүд эхлээд оймстой алхаж дасаад, дараа нь хөл нүцгэн гишгэнэ. Өөр өөр гадаргуу дээр алхах нь тэнцвэр, мэдрэхүй, хөдөлгөөний зохицуулалтыг дэмждэг.",
-  },
-  {
-    src: "/videos/unboxing.mp4",
-    poster: "/videos/unboxing.jpg",
-    title: "Хайрцагт юу ирэх вэ?",
-    text: "Тод болон бүдэг өнгийн 2 сонголт. Хайрцагт 6 өөр гадаргуутай 6 ширхэг матт, хэрэглэх заавартай ирнэ. Аюулгүй TPE материал, урагдахгүй, эвдрэхгүй.",
-  },
+const PHOTOS = [
+  { src: "/images/real/crawl-path.jpg", alt: "Нярай хүүхэд өнгө өнгийн мэдрэхүйн маттан замаар мөлхөж байна", caption: "Мөлхөж эхэлсэн үеэс" },
+  { src: "/images/real/hand-texture.jpg", alt: "Хүүхэд гараараа маттын овгор гадаргууг тэмтэрч байна", caption: "Гараараа мэдэрнэ" },
+  { src: "/images/real/mat-explore.jpg", alt: "Хүүхэд маттын хавтанг өргөж, ар талыг нь сонирхож байна", caption: "Өөрөө судална" },
+  { src: "/images/real/sitting-play.jpg", alt: "Хүүхэд шалан дээр суугаад цэнхэр маттаар тоглож байна", caption: "Гэртээ, өдөр бүр" },
 ];
 
 export const RealUse = () => (
-  <section id="videos" className="scroll-mt-24 bg-[#F6F6F6]">
+  <section id="gallery" className="scroll-mt-24 bg-[#F6F6F6]">
     <div className={`${container} py-20 sm:py-28`}>
       <h2 className={sectionTitle}>Гэртээ ингэж тоглодог</h2>
-      <p className={sectionLead}>Бодит гэр бүлүүдийн өдөр тутмын хэрэглээ.</p>
-      <div className="mx-auto mt-12 grid max-w-4xl gap-10 sm:grid-cols-2">
-        {VIDEOS.map((v) => (
-          <figure key={v.src}>
-            <video
-              src={v.src}
-              poster={v.poster}
-              controls
-              muted
-              playsInline
-              preload="none"
-              className="aspect-[9/16] w-full rounded-2xl bg-[#E9E8E5] object-cover"
-            />
-            <figcaption className="mt-5">
-              <h3 className="text-lg font-semibold text-[#1E2643]">{v.title}</h3>
-              <p className="mt-2 text-[#1E2643]/70">{v.text}</p>
-            </figcaption>
-          </figure>
+      <p className={sectionLead}>
+        Бяцхан хүүхдүүд эхлээд оймстой алхаж дасаад, дараа нь хөл нүцгэн гишгэнэ. Өөр өөр гадаргуу дээр алхах нь тэнцвэр,
+        мэдрэхүй, хөдөлгөөний зохицуулалтыг дэмждэг.
+      </p>
+      <ul className="mx-auto mt-12 grid max-w-6xl grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        {PHOTOS.map((p) => (
+          <li key={p.src}>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#E9E8E5]">
+              <Image src={p.src} alt={p.alt} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
+            </div>
+            <p className="mt-3 text-center text-sm font-medium text-[#1E2643] sm:text-base">{p.caption}</p>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   </section>
 );
