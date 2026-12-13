@@ -24,10 +24,10 @@ export const Footer = () => {
 
           <nav className="flex flex-col gap-3" aria-label="Дэлгүүр">
             <h2 className="mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFFFF]/50 uppercase">Дэлгүүр</h2>
+            <Link href="/#story" className={linkCls}>Бидний тухай</Link>
             <Link href="/#products" className={linkCls}>Бүтээгдэхүүн</Link>
             <Link href="/#play" className={linkCls}>Тоглох арга</Link>
             <Link href="/#safety" className={linkCls}>Аюулгүй байдал</Link>
-            <Link href="/#story" className={linkCls}>Бидний тухай</Link>
             <Link href="/#faq" className={linkCls}>Асуулт хариулт</Link>
           </nav>
 

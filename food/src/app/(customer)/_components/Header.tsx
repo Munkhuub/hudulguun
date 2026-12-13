@@ -11,6 +11,7 @@ import { UserProfile } from "./UserProfile";
 
 // Absolute anchors so the menu also works from /checkout etc.
 const NAV = [
+  { href: "/#story", label: "Бидний тухай" },
   { href: "/#products", label: "Дэлгүүр" },
   { href: "/#play", label: "Тоглох арга" },
   { href: "/#safety", label: "Аюулгүй байдал" },
@@ -30,6 +31,19 @@ const Logo = () => (
 export const Header = () => {
   const { user, loading } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // The open menu locks page scrolling, so a section link tapped inside it would not move the page.
+  // On the homepage, close the menu first and scroll once the lock is gone.
+  const goToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    setMenuOpen(false);
+    if (window.location.pathname !== "/") return;
+    const id = href.split("#")[1];
+    e.preventDefault();
+    window.setTimeout(() => {
+      window.history.pushState(null, "", "#" + id);
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }, 350);
+  };
 
   return (
     <>
@@ -54,7 +68,7 @@ export const Header = () => {
                   <Link
                     key={n.href}
                     href={n.href}
-                    onClick={() => setMenuOpen(false)}
+                    onClick={(e) => goToSection(e, n.href)}
                     className="font-display border-b border-[#1E2643]/10 py-4 text-xl font-semibold"
                   >
                     {n.label}
@@ -90,12 +104,12 @@ export const Header = () => {
 
           <Logo />
 
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 lg:flex" aria-label="Үндсэн цэс">
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 lg:flex xl:gap-9" aria-label="Үндсэн цэс">
             {NAV.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
-                className="font-display text-base font-medium text-[#1E2643] decoration-1 underline-offset-8 hover:underline"
+                className="font-display text-base font-medium whitespace-nowrap text-[#1E2643] decoration-1 underline-offset-8 hover:underline"
               >
                 {n.label}
               </Link>
