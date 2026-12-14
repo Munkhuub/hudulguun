@@ -5,6 +5,8 @@ const reviewSchema = new Schema({
   product: { type: Schema.Types.ObjectId, ref: "food", required: true },
   name: { type: String, required: true },
   text: { type: String, required: true },
+  // 1–5 stars. Required for new comments (checked in validate-review.ts).
+  rating: { type: Number, min: 1, max: 5 },
   status: { type: String, enum: ["pending", "approved"], default: "pending" },
   createdAt: { type: Date, required: true },
   updatedAt: { type: Date, required: true },

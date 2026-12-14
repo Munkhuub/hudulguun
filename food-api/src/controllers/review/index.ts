@@ -1,4 +1,4 @@
-import { isValidObjectId } from "mongoose";
+import { Types, isValidObjectId } from "mongoose";
 import { foodModel } from "../../models/food.model";
 import { reviewModel } from "../../models/review.model";
 import { parseProductIds, validateReview } from "./validate-review";
@@ -11,14 +11,26 @@ export const getReviews = async (req, res) => {
   const ids = parseProductIds(req.query.product);
   if (!ids) return res.status(400).json({ message: "Invalid product" });
   try {
-    const reviews = await reviewModel
-      .find({ product: { $in: ids }, status: "approved" })
-      .sort({ createdAt: -1 })
-      .limit(PUBLIC_LIMIT)
-      .select({ name: 1, text: 1, createdAt: 1 })
-      .lean();
+    const match = { product: { $in: ids.map((id) => new Types.ObjectId(id)) }, status: "approved" as const };
+    const [reviews, [stats]] = await Promise.all([
+      reviewModel
+        .find(match)
+        .sort({ createdAt: -1 })
+        .limit(PUBLIC_LIMIT)
+        .select({ name: 1, text: 1, rating: 1, createdAt: 1 })
+        .lean(),
+      reviewModel.aggregate([
+        { $match: match },
+        { $group: { _id: null, count: { $sum: 1 }, rated: { $sum: { $cond: [{ $gt: ["$rating", 0] }, 1, 0] } }, average: { $avg: "$rating" } } },
+      ]),
+    ]);
     res.set("Cache-Control", "no-store");
-    return res.status(200).json({ reviews });
+    return res.status(200).json({
+      reviews,
+      count: stats?.count ?? 0,
+      ratingCount: stats?.rated ?? 0,
+      average: stats?.average ? Math.round(stats.average * 10) / 10 : null,
+    });
   } catch (error) {
     console.error("Get reviews failed:", error);
     res.status(500).json({ message: "Server Error" });

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, EyeOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/axios";
+import { Stars } from "@/components/Stars";
 import { Button } from "@/components/ui/button";
 import { formatReviewDate, type AdminReview } from "@/lib/review";
 
@@ -114,7 +115,10 @@ export default function ReviewsPage() {
                     <p className="text-xs text-[#71717A]">
                       {r.product?.foodName ?? "Устгагдсан бүтээгдэхүүн"} · {formatReviewDate(r.createdAt)}
                     </p>
-                    <p className="mt-1 font-semibold">{r.name}</p>
+                    <p className="mt-1 flex flex-wrap items-center gap-2 font-semibold">
+                      {r.name}
+                      {typeof r.rating === "number" && r.rating >= 1 && <Stars value={r.rating} />}
+                    </p>
                     <p className="mt-1 text-sm break-words whitespace-pre-line text-[#3F3F46]">{r.text}</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2">
