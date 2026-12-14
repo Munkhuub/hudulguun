@@ -9,6 +9,7 @@ import authRouter from "./routes/auth.route";
 import orderRouter from "./routes/order.route";
 import userRouter from "./routes/user.route";
 import bannerRouter from "./routes/banner.route";
+import reviewRouter from "./routes/review.route";
 import { connectToDatabase } from "./database/connect-to-db";
 
 config();
@@ -43,7 +44,8 @@ api
   .use("/auth", authRouter)
   .use("/orders", orderRouter)
   .use("/user", userRouter)
-  .use("/banners", bannerRouter);
+  .use("/banners", bannerRouter)
+  .use("/reviews", reviewRouter);
 
 app
   .use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined))

@@ -1,9 +1,13 @@
+"use client";
+
+import { useState } from "react";
 import { Plus } from "lucide-react";
 import { ProductDescription } from "@/components/ProductDescription";
 import { ProductImage } from "@/components/ProductImage";
+import { ProductReviews } from "@/components/ProductReviews";
 import { PriceTag } from "@/components/PriceTag";
 import { formatPrice } from "@/lib/brand";
-import { getContent, getPhotoAlt } from "@/lib/product-content";
+import { getContent, getPhotoAlt, getReviewGroup } from "@/lib/product-content";
 import { getPrice } from "@/lib/price";
 import { AddToCard } from "./AddToCard";
 import { FoodsType } from "./Foods";
@@ -17,6 +21,8 @@ const firstLine = (text: string) => text.replace(/[#*_>`]+/g, "").trim().split("
 
 export const FoodCard = ({ food }: FoodCardProps) => {
   const content = getContent(food._id);
+  // Comments load only once the shopper opens "Дэлгэрэнгүй".
+  const [moreOpen, setMoreOpen] = useState(false);
   const faq = content?.faq && [...content.faq, { q: "Үнэ хэд вэ?", a: formatPrice(getPrice(food).current) }];
 
   return (
@@ -53,7 +59,7 @@ export const FoodCard = ({ food }: FoodCardProps) => {
         <div className="mt-auto pt-1">
           <PriceTag product={food} className="text-lg font-semibold" />
           <AddToCard food={food} />
-          <details className="group/more mt-3">
+          <details className="group/more mt-3" onToggle={(e) => e.currentTarget.open && setMoreOpen(true)}>
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1.5 text-sm font-semibold text-[#1E2643] [&::-webkit-details-marker]:hidden">
               Дэлгэрэнгүй
               <Plus className="size-4 transition-transform duration-200 group-open/more:rotate-45" aria-hidden />
@@ -76,6 +82,7 @@ export const FoodCard = ({ food }: FoodCardProps) => {
                   </div>
                 </div>
               )}
+              {moreOpen && <ProductReviews productId={food._id} groupIds={getReviewGroup(food._id)} />}
             </div>
           </details>
         </div>

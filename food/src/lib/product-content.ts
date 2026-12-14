@@ -118,6 +118,10 @@ const CONTENT: Record<string, ProductContent> = {
 
 export const getContent = (productId: string): ProductContent | undefined => CONTENT[productId];
 
+/** Products that share one comment list: the two sensory mat colours are one product to customers. */
+export const getReviewGroup = (productId: string): string[] =>
+  [MAT_PASTEL, MAT_BRIGHT].includes(productId) ? [MAT_PASTEL, MAT_BRIGHT] : [productId];
+
 export const getPhotoAlt = (product: { _id: string; foodName: string; image: string }): string => {
   const photo = CONTENT[product._id]?.photo;
   return photo && product.image.includes(photo.id) ? photo.alt : `${product.foodName} — бүтээгдэхүүний зураг`;

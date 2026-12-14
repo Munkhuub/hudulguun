@@ -1,6 +1,6 @@
 "use client";
 import { useAuth } from "@/app/_providers/AuthProvider";
-import { LayoutDashboardIcon, TruckIcon, MenuIcon, XIcon, ImageIcon } from "lucide-react";
+import { LayoutDashboardIcon, TruckIcon, MenuIcon, XIcon, ImageIcon, MessageSquareIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -84,6 +84,14 @@ export const SideBar = () => {
               <TruckIcon className="size-5 sm:size-[22px] lg:size-[22px]" />
               <p className="text-sm sm:text-base lg:text-base whitespace-nowrap">
                 Захиалга
+              </p>
+            </div>
+          </Link>
+          <Link href="/admin/reviews" onClick={closeMobileMenu}>
+            <div className="flex gap-3 lg:gap-[10px] items-center p-2 lg:p-0 rounded-lg lg:rounded-none hover:bg-gray-50 lg:hover:bg-transparent transition-colors">
+              <MessageSquareIcon className="size-5 sm:size-[22px] lg:size-[22px]" />
+              <p className="text-sm sm:text-base lg:text-base whitespace-nowrap">
+                Сэтгэгдэл
               </p>
             </div>
           </Link>
