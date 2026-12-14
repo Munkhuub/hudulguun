@@ -10,6 +10,7 @@ import orderRouter from "./routes/order.route";
 import userRouter from "./routes/user.route";
 import bannerRouter from "./routes/banner.route";
 import reviewRouter from "./routes/review.route";
+import contentRouter from "./routes/content.route";
 import { connectToDatabase } from "./database/connect-to-db";
 
 config();
@@ -45,7 +46,8 @@ api
   .use("/orders", orderRouter)
   .use("/user", userRouter)
   .use("/banners", bannerRouter)
-  .use("/reviews", reviewRouter);
+  .use("/reviews", reviewRouter)
+  .use("/content", contentRouter);
 
 app
   .use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined))

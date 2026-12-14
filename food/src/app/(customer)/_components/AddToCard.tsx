@@ -7,7 +7,8 @@ import { MAX_QTY, useCart } from "./CartContext";
 import { ProductImage } from "@/components/ProductImage";
 import { PriceTag } from "@/components/PriceTag";
 import { getPrice } from "@/lib/price";
-import { getContent, getPhotoAlt } from "@/lib/product-content";
+import { getPhotoAlt } from "@/lib/product-content";
+import { useProductContent } from "@/components/SiteContentProvider";
 
 type AddToCardProps = {
   food: FoodsType;
@@ -16,6 +17,7 @@ type AddToCardProps = {
 const fmt = (n: number) => `${n.toLocaleString("en-US")}₮`;
 
 export const AddToCard = ({ food }: AddToCardProps) => {
+  const getContent = useProductContent();
   const variants = food.variants ?? [];
   const [quantity, setQuantity] = useState(1);
   const [variant, setVariant] = useState(variants[0] ?? "");

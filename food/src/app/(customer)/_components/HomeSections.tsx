@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Footprints, Plus, Puzzle, ShieldCheck, Sparkles } from "lucide-react";
+import { BadgeCheck, Check, FileCheck, HeartHandshake, Plus, ShieldCheck } from "lucide-react";
 import { MESSENGER_URL, formatPrice } from "@/lib/brand";
 import type { HomePrice } from "@/lib/price";
-import { SAFETY_INTRO } from "@/content/safety-article";
+import { Markdown } from "@/components/Markdown";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import { paragraphs } from "@/lib/site-content";
 
 // Clean, Stapelstein-like rhythm: white / light-grey sections, centred medium-weight headings.
 export const container = "mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8";
@@ -44,301 +46,188 @@ const CheckList = ({ items }: { items: string[] }) => (
   </ul>
 );
 
-export const Story = () => (
-  <section className="bg-white">
-    <div className={`${container} flex flex-col gap-20 py-20 sm:gap-28 sm:py-28`}>
-      <StoryBlock title="Хүүхэд хөлөөрөө мэдэрч сурна" image="/images/mat-pastel.png" imageAlt="Бүдэг өнгийн мэдрэхүйн матт">
-        <p>Хүүхдийн мэдрэхүй, тэнцвэр, хөдөлгөөнийг зэрэг хөгжүүлэх тоглоомон орчин юм.</p>
-        <CheckList
-          items={[
-            "Зөөлөн, хатууг ялгаж сурна",
-            "Овгор, товгорыг мэдэрнэ",
-            "Биеийн байрлалаа хянаж сурна",
-            "Тэнцвэрээ ажиллуулна",
-          ]}
-        />
-      </StoryBlock>
+export const Story = () => {
+  const { story } = useSiteContent();
+  return (
+    <section className="bg-white">
+      <div className={`${container} flex flex-col gap-20 py-20 sm:gap-28 sm:py-28`}>
+        <StoryBlock title={story.title1} image="/images/mat-pastel.png" imageAlt="Бүдэг өнгийн мэдрэхүйн матт">
+          {paragraphs(story.text1).map((p, i) => (
+            <p key={i} className={i ? "mt-4" : undefined}>
+              {p}
+            </p>
+          ))}
+          {story.points1.length > 0 && <CheckList items={story.points1} />}
+        </StoryBlock>
 
-      <StoryBlock title="6 төрлийн өөр бүтэцтэй гадаргуу" image="/images/mat-bright.png" imageAlt="Тод өнгийн мэдрэхүйн матт" reverse>
-        <p>Нэг хэсгээс нөгөөд гишгэх бүрт хүүхэд алхалтаа хянаж, тэнцвэрээ барьж, бүх биеэ зэрэг ажиллуулна.</p>
-        <p className="mt-4">Мэдрэхүй, булчин, хөдөлгөөний хөгжил — нэг дор.</p>
-        <a
-          href="#products"
-          className="mt-8 inline-flex h-12 items-center rounded-full bg-[#1E2643] px-7 text-base font-medium text-white transition hover:bg-[#141A30]"
-        >
-          Өнгөө сонгох
-        </a>
-      </StoryBlock>
-    </div>
-  </section>
-);
-
-/* ── About us (founder's own text) ───────────────────────── */
-
-const aboutH3 = "font-display mt-12 text-[1.5rem] leading-tight font-medium text-[#1E2643] sm:text-[1.75rem]";
-const cite = "align-super text-xs font-medium text-[#1E2643] underline underline-offset-2";
-
-const CRITERIA = [
-  "Хүүхдийн хөгжлийг дэмжих ач холбогдол",
-  "Материалын чанар, аюулгүй байдлын стандарт",
-  "Өдөр тутам ашиглахад хялбар байдал",
-  "Олон янзаар баяжуулан тоглох боломж",
-  "Хүүхэд өсөж, чадвар нь нэмэгдэхийн хэрээр хэрэглээг нь өөрчлөн, удаан хугацаанд ашиглах боломж",
-  "Гэр бүлээрээ хамтдаа тоглоход тохиромжтой байдал",
-];
-
-export const FounderStory = () => (
-  <section id="story" className="scroll-mt-24 bg-white">
-    <div className={`${container} py-20 sm:py-28`}>
-      <h2 className={sectionTitle}>Бидний тухай</h2>
-      <div className="mx-auto mt-12 max-w-3xl space-y-5 text-base leading-relaxed text-[#1E2643]/80 sm:text-lg">
-        <p>
-          Хүүхэд гараараа хүрч, мэдэрч, хөлөөрөө гишгэж, хөдөлж, тоглох замаар өөрийгөө болон хүрээлэн буй орчноо танин
-          мэддэг. Тэдний хувьд тоглоом нь зугаатай цаг өнгөрүүлэхээс гадна суралцах, хөгжих чухал боломж юм.
-        </p>
-        <p>
-          Hudul Guun нь хүүхдийн өдөр тутмын хөдөлгөөнийг нэмэгдүүлж, гэртээ тоглонгоо хөгжих боломжийг бүрдүүлэх зорилгоор
-          бий болсон.
-        </p>
-
-        <h3 className={aboutH3}>Бидний түүх</h3>
-        <p>Hudul Guun-ийн үүсгэн байгуулагч нь сэтгэл зүйч мэргэжилтэй, хоёр хүүхдийн ээж.</p>
-        <p>
-          Ээж болсноор хүүхдэд өдөр бүр хөдөлж, чөлөөтэй тоглох орчин бүрдүүлэх нь ямар чухал болохыг илүү гүнзгий мэдрэх
-          болсон. Хүйтэн, салхитай цаг агаар, хотын амьдралын нөхцөл, завгүй өдрүүдээс шалтгаалан хүүхдүүдээ гадаа тоглуулах
-          боломж тэр бүр олддоггүй.
-        </p>
-        <p>
-          Тиймээс гэртээ өнгөрүүлж буй цагийг хэрхэн илүү идэвхтэй, сонирхолтой, хүүхдийн хөдөлгөөнийг дэмжсэн цаг болгох вэ?
-        </p>
-        <p>Энэхүү асуултаас хүүхдийн хөгжлийг дэмжих Hudul Guun-ийн санаа төрсөн юм.</p>
-
-        <h3 className={aboutH3}>Яагаад хөдөлгөөн, тоглоом гэж?</h3>
-        <p>
-          Дэлхийн эрүүл мэндийн байгууллага (WHO) бага насны хүүхдийн эрүүл өсөлт, хөгжлийг дэмжихийн тулд өдөр бүр идэвхтэй
-          хөдөлж, удаан хугацаагаар хөдөлгөөнгүй суух болон дэлгэцийн хэрэглээг хязгаарлахыг зөвлөдөг.{" "}
-          <a href="#source-1" className={cite}>
-            [1]
+        <StoryBlock title={story.title2} image="/images/mat-bright.png" imageAlt="Тод өнгийн мэдрэхүйн матт" reverse>
+          {paragraphs(story.text2).map((p, i) => (
+            <p key={i} className={i ? "mt-4" : undefined}>
+              {p}
+            </p>
+          ))}
+          <a
+            href="#products"
+            className="mt-8 inline-flex h-12 items-center rounded-full bg-[#1E2643] px-7 text-base font-medium text-white transition hover:bg-[#141A30]"
+          >
+            {story.button2}
           </a>
-        </p>
-        <p>
-          Мөн Америкийн Хүүхдийн Эмч нарын Академийн (AAP) судалгаанд тулгуурласан тайланд тоглоом нь хүүхдийн бие бялдар,
-          танин мэдэхүй, хэл яриа, нийгэм-сэтгэл хөдлөлийн хөгжил болон өөрийгөө зохицуулах чадварыг дэмждэг болохыг онцолсон
-          байдаг.{" "}
-          <a href="#source-2" className={cite}>
-            [2]
-          </a>
-        </p>
-        <p>
-          Хамтдаа тоглох нь эцэг эхэд хүүхдээ илүү сайн таньж мэдэх, дотно харилцаагаа бэхжүүлэх, харин хүүхдэд танин
-          мэдэхүй, хэл яриа, харилцааны чадвараа хөгжүүлэх боломжийг олгодог.
-        </p>
+        </StoryBlock>
+      </div>
+    </section>
+  );
+};
 
-        <h3 className={aboutH3}>Бид бүтээгдэхүүнээ хэрхэн сонгодог вэ?</h3>
-        <p>
-          2026 оны 3 дугаар сарын 19-нөөс эхлэн бид хүүхдийн мэдрэхүй, булчингийн хөгжил, тэнцвэр болон хөдөлгөөний
-          зохицуулалтыг дэмжих хэрэгслүүдийг санал болгож байна.
-        </p>
-        <p>Бүтээгдэхүүнээ сонгохдоо дараах шалгуурыг чухалчилдаг.</p>
-        <CheckList items={CRITERIA} />
-        <p>
-          Бүтээгдэхүүний аюулгүй байдлыг үнэлэхдээ ямар стандартын дагуу лабораторийн шинжилгээ хийсэн болон шинжилгээний үр
-          дүнг заавал нягталдаг.
-        </p>
+/* ── About us (founder's own text, edited in /admin/content) ── */
 
-        <h3 className={aboutH3}>Бидний зорилго</h3>
-        <p>
-          Бид мэргэжлийн туршлага, шинжлэх ухааны судалгаанд тулгуурласан мэдлэг, тоглоомд суурилсан хүүхдийн хөгжлийг дэмжих
-          хэрэгсэл болон гэртээ хэрэгжүүлэх тоглоомын санааг эцэг эхчүүдтэй хуваалцаж, хүүхдийн хөгжлийг хамтдаа дэмжихийг
-          зорьдог.
-        </p>
-        <p>
-          Цаашид гэр бүлүүд ирж хамтдаа тоглох, бүтээгдэхүүнээ туршиж үзэх, хүүхдийн хөгжлийн талаар суралцах боломжтой орчин
-          бүрдүүлж, хүүхдийн хөгжлийг дэмжих монгол брэнд болон өсөхийг зорьж байна.
-        </p>
-        <blockquote className="border-l-4 border-[#1E2643] pl-5 font-medium text-[#1E2643]">
-          Хүүхдийн хөгжлийг дэмжихийн тулд заавал том зүйл хийх шаардлагагүй. Гэртээ хамтдаа хөдөлж, тоглох энгийн мөчүүдээс ч
-          эхэлж болно.
-        </blockquote>
-        <p className="font-semibold text-[#1E2643]">Hudul Guun — Хүүхдийн хөгжил дэмжих хэрэгсэл</p>
-
-        <div className="mt-12 border-t border-[#1E2643]/10 pt-6 text-sm leading-relaxed text-[#1E2643]/65">
-          <h3 className="font-semibold text-[#1E2643]">Эх сурвалж</h3>
-          <ol className="mt-3 space-y-4">
-            <li id="source-1" className="scroll-mt-24">
-              [1] World Health Organization (WHO). (2019). Guidelines on physical activity, sedentary behaviour and sleep for
-              children under 5 years of age. Дэлхийн эрүүл мэндийн байгууллагаас гаргасан тав хүртэлх насны хүүхдийн
-              хөдөлгөөн, хөдөлгөөнгүй өнгөрүүлэх хугацаа, дэлгэцийн хэрэглээ болон нойрны талаарх зөвлөмж.{" "}
-              <a
-                href="https://www.who.int/publications/i/item/9789241550536"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="break-all underline underline-offset-2"
-              >
-                https://www.who.int/publications/i/item/9789241550536
-              </a>
-            </li>
-            <li id="source-2" className="scroll-mt-24">
-              [2] Yogman, M., Garner, A., Hutchinson, J., Hirsh-Pasek, K., &amp; Golinkoff, R. M. (2018). The Power of Play: A
-              Pediatric Role in Enhancing Development in Young Children. Pediatrics, 142(3), e20182058. Америкийн Хүүхдийн Эмч
-              нарын Академийн хүүхдийн хөгжил, суралцах үйл явц болон эцэг эх, хүүхдийн харилцаанд тоглоомын үзүүлэх ач
-              холбогдлын талаарх шинжлэх ухааны нотолгоонд тулгуурласан тайлан.{" "}
-              <a
-                href="https://doi.org/10.1542/peds.2018-2058"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="break-all underline underline-offset-2"
-              >
-                https://doi.org/10.1542/peds.2018-2058
-              </a>
-            </li>
-          </ol>
+export const FounderStory = () => {
+  const { about } = useSiteContent();
+  return (
+    <section id="story" className="scroll-mt-24 bg-white">
+      <div className={`${container} py-20 sm:py-28`}>
+        <h2 className={sectionTitle}>{about.title}</h2>
+        <div className="mx-auto mt-12 max-w-3xl">
+          <Markdown text={about.body} size="lg" list="check" />
+          {about.sources.trim() && (
+            <div className="mt-12 border-t border-[#1E2643]/10 pt-6">
+              <h3 className="text-sm font-semibold text-[#1E2643]">{about.sourcesTitle}</h3>
+              <div className="mt-3 text-[#1E2643]/65">
+                <Markdown text={about.sources} size="sm" />
+              </div>
+            </div>
+          )}
         </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 /* ── How to use ─────────────────────────────────────────────── */
 
-const USES = [
-  "Өглөө хөл нүцгэн алхуулах",
-  "Тоглоомын зам болгох",
-  "“Өнгөн дээр үсэр” тоглоом",
-  "Баруун/зүүн, удаан/хурдан алхуулах",
-  "Нүдээ аниад мэдрэх тоглоом",
-  "Гадаах мэдрэх орчныг гэртээ бүрдүүлэх",
-];
-
-export const HowToUse = () => (
-  <section className="bg-[#F6F6F6]">
-    <div className={`${container} py-20 sm:py-28`}>
-      <h2 className={sectionTitle}>Яаж ашиглах вэ?</h2>
-      <ul className="mx-auto mt-12 grid max-w-5xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {USES.map((u) => (
-          <li key={u} className="rounded-2xl bg-white px-6 py-5 text-base font-medium text-[#1E2643]">
-            {u}
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-);
-
-/* ── 7 ways to play: numbered list ──────────────────────────── */
-
-const WAYS = [
-  { title: "Нэг хөл дээр үсрэх", text: "Тэнцвэр, гуяны булчин" },
-  { title: "Хавсралттай үсрэлт", text: "Бүх биеийн булчинг идэвхжүүлнэ" },
-  { title: "Хажуу тийшээ эргэх", text: "Хэвлий, нурууны булчин, тэнцвэр" },
-  { title: "Эвлүүлж тоглох", text: "Гар хурууны нарийн булчин, анхаарал төвлөрөлт" },
-  { title: "Аав, ээжтэйгээ хамт тоглох", text: "Харилцаа, ээлжлэх, дараалал, дуурайх чадвар" },
-  { title: "Олон янзаар үсрэх", text: "Хүч, хурд, мэдрэхүй" },
-  { title: "Нүдээ боож хэлбэр дүрс таах", text: "Төсөөлөл, эргэцүүлэл, хурууны мэдрэхүй" },
-];
-
-export const PlayWays = ({ prices }: { prices: HomePrice[] }) => (
-  <section id="play" className="scroll-mt-24 bg-white">
-    <div className={`${container} py-20 sm:py-28`}>
-      <h2 className={sectionTitle}>7 хөгжилтэй арга</h2>
-      <p className={sectionLead}>Нэг матт — олон тоглоом. Хүүхэд тань тоглож байхдаа хөгжинө.</p>
-
-      <ol className="mx-auto mt-12 grid max-w-5xl gap-x-16 md:grid-cols-2">
-        {WAYS.map((w, i) => (
-          <li key={w.title} className="flex gap-5 border-t border-[#1E2643]/10 py-6">
-            <span className="font-display w-8 shrink-0 text-lg font-medium text-[#1E2643]/40">{i + 1}</span>
-            <div>
-              <h3 className="text-lg font-semibold text-[#1E2643]">{w.title}</h3>
-              <p className="mt-1 text-[#1E2643]/65">{w.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div className="mt-12 text-center">
-        <a
-          href="#products"
-          className="inline-flex h-12 items-center rounded-full bg-[#1E2643] px-7 text-base font-medium text-white transition hover:bg-[#141A30]"
-        >
-          Захиалах · {formatPrice(prices.find((p) => p.key === "mat")?.price ?? 99000)}
-        </a>
+export const HowToUse = () => {
+  const { howToUse } = useSiteContent();
+  return (
+    <section className="bg-[#F6F6F6]">
+      <div className={`${container} py-20 sm:py-28`}>
+        <h2 className={sectionTitle}>{howToUse.title}</h2>
+        <ul className="mx-auto mt-12 grid max-w-5xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {howToUse.items.map((u) => (
+            <li key={u} className="rounded-2xl bg-white px-6 py-5 text-base font-medium text-[#1E2643]">
+              {u}
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
+
+/* ── Ways to play: numbered list ────────────────────────────── */
+
+export const PlayWays = ({ prices }: { prices: HomePrice[] }) => {
+  const { playWays } = useSiteContent();
+  return (
+    <section id="play" className="scroll-mt-24 bg-white">
+      <div className={`${container} py-20 sm:py-28`}>
+        <h2 className={sectionTitle}>{playWays.title}</h2>
+        {playWays.lead && <p className={sectionLead}>{playWays.lead}</p>}
+
+        <ol className="mx-auto mt-12 grid max-w-5xl gap-x-16 md:grid-cols-2">
+          {playWays.items.map((w, i) => (
+            <li key={i} className="flex gap-5 border-t border-[#1E2643]/10 py-6">
+              <span className="font-display w-8 shrink-0 text-lg font-medium text-[#1E2643]/40">{i + 1}</span>
+              <div>
+                <h3 className="text-lg font-semibold text-[#1E2643]">{w.title}</h3>
+                <p className="mt-1 text-[#1E2643]/65">{w.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-12 text-center">
+          <a
+            href="#products"
+            className="inline-flex h-12 items-center rounded-full bg-[#1E2643] px-7 text-base font-medium text-white transition hover:bg-[#141A30]"
+          >
+            {playWays.button} · {formatPrice(prices.find((p) => p.key === "mat")?.price ?? 99000)}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 /* ── Safety / materials: certification-style row ────────────── */
 
-const SAFETY = [
-  { icon: ShieldCheck, title: "TPE материал", text: "EN71 стандарттай" },
-  { icon: Footprints, title: "Хальтирдаггүй", text: "Шалан дээр тогтвортой" },
-  { icon: Puzzle, title: "Хөнгөн, эвлүүлдэг", text: "6 ширхэг нэг багц" },
-  { icon: Sparkles, title: "Цэвэрлэхэд амар", text: "Өдөр бүр хэрэглэхэд тохиромжтой" },
-];
+// Standard · lab report · official dealer · choose with confidence (same order as the default points).
+const SAFETY_ICONS = [ShieldCheck, FileCheck, BadgeCheck, HeartHandshake];
 
-export const Safety = () => (
-  <section id="safety" className="scroll-mt-24 bg-[#F6F6F6]">
-    <div className={`${container} py-20 sm:py-28`}>
-      <h2 className={sectionTitle}>Аюулгүй & практик</h2>
-      <p className={sectionLead}>Хүүхдэд аюулгүй, эцэг эхэд хэрэглэхэд амар.</p>
-      <div className="mx-auto mt-10 flex max-w-3xl flex-col gap-4 text-base leading-relaxed text-[#1E2643]/80 sm:text-lg">
-        {SAFETY_INTRO.map((p) => (
-          <p key={p}>{p}</p>
-        ))}
+export const Safety = () => {
+  const { safety } = useSiteContent();
+  return (
+    <section id="safety" className="scroll-mt-24 bg-[#F6F6F6]">
+      <div className={`${container} py-20 sm:py-28`}>
+        <h2 className={sectionTitle}>{safety.title}</h2>
+        {safety.lead && <p className={sectionLead}>{safety.lead}</p>}
+        <div className="mx-auto mt-10 flex max-w-3xl flex-col gap-4 text-base leading-relaxed text-[#1E2643]/80 sm:text-lg">
+          {paragraphs(safety.intro).map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+        <ul className="mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+          {safety.points.map(({ title, text }, i) => {
+            const Icon = SAFETY_ICONS[i % SAFETY_ICONS.length];
+            return (
+              <li key={i} className="flex flex-col items-center text-center">
+                <span className="flex size-16 items-center justify-center rounded-full bg-white">
+                  <Icon className="size-7 text-[#1E2643]" strokeWidth={1.5} aria-hidden />
+                </span>
+                <span className="mt-4 text-base font-semibold text-[#1E2643]">{title}</span>
+                <span className="mt-1 text-sm text-[#1E2643]/65">{text}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-12 text-center">
+          <Link
+            href="/safety"
+            className="inline-flex min-h-11 items-center rounded-full border border-[#1E2643] px-6 text-sm font-semibold text-[#1E2643] transition-colors hover:bg-[#1E2643] hover:text-white"
+          >
+            {safety.linkLabel}
+          </Link>
+        </div>
       </div>
-      <ul className="mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-        {SAFETY.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex flex-col items-center text-center">
-            <span className="flex size-16 items-center justify-center rounded-full bg-white">
-              <Icon className="size-7 text-[#1E2643]" strokeWidth={1.5} aria-hidden />
-            </span>
-            <span className="mt-4 text-base font-semibold text-[#1E2643]">{title}</span>
-            <span className="mt-1 text-sm text-[#1E2643]/65">{text}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-12 text-center">
-        <Link
-          href="/safety"
-          className="inline-flex min-h-11 items-center rounded-full border border-[#1E2643] px-6 text-sm font-semibold text-[#1E2643] transition-colors hover:bg-[#1E2643] hover:text-white"
-        >
-          Тоглоомын аюулгүй байдлын стандарт, шинжилгээний тайлбар
-        </Link>
-      </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 /* ── FAQ ────────────────────────────────────────────────────── */
 
-// Questions about one product are answered on its card (lib/product-content.ts).
-const FAQ_ITEMS = [
-  { q: "Төлбөрөө хэрхэн төлөх вэ?", a: "Захиалга өгсний дараа дансаар шилжүүлнэ. Гүйлгээний утга дээр захиалгын дугаараа бичнэ үү." },
-  { q: "Хүргэлт хийдэг үү?", a: "Улаанбаатар хот дотор хүргэлт 9,000₮. Мөн очиж авах боломжтой:\n• Яармаг, Ханбогд хотхон 402 байр\n• Жуков, Ромео Жульетта хотхон 46Б байр" },
-  { q: "Бүртгүүлэхгүйгээр захиалж болох уу?", a: "Болно. Нэр, утас, хаягаа оруулаад шууд захиална." },
-];
-
-export const Faq = () => (
-  <section id="faq" className="scroll-mt-24 bg-white">
-    <div className={`${container} py-20 sm:py-28`}>
-      <h2 className={sectionTitle}>Түгээмэл асуулт</h2>
-      <div className="mx-auto mt-12 max-w-3xl border-t border-[#1E2643]/10">
-        {FAQ_ITEMS.map((f) => (
-          <details key={f.q} className="group border-b border-[#1E2643]/10">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-[#1E2643] sm:text-lg [&::-webkit-details-marker]:hidden">
-              {f.q}
-              <Plus className="size-5 shrink-0 transition-transform duration-200 group-open:rotate-45" aria-hidden />
-            </summary>
-            <p className="pb-6 text-base whitespace-pre-line text-[#1E2643]/70">{f.a}</p>
-          </details>
-        ))}
+// Questions about one product are answered on its card (productCards in lib/site-content.ts).
+export const Faq = () => {
+  const { faq } = useSiteContent();
+  return (
+    <section id="faq" className="scroll-mt-24 bg-white">
+      <div className={`${container} py-20 sm:py-28`}>
+        <h2 className={sectionTitle}>{faq.title}</h2>
+        <div className="mx-auto mt-12 max-w-3xl border-t border-[#1E2643]/10">
+          {faq.items.filter((f) => f.q.trim()).map((f, i) => (
+            <details key={i} className="group border-b border-[#1E2643]/10">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-[#1E2643] sm:text-lg [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <Plus className="size-5 shrink-0 transition-transform duration-200 group-open:rotate-45" aria-hidden />
+              </summary>
+              <p className="pb-6 text-base whitespace-pre-line text-[#1E2643]/70">{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <p className="mt-10 text-center text-base text-[#1E2643]/70">
+          {faq.more}{" "}
+          <a href={MESSENGER_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-[#1E2643] underline underline-offset-4">
+            {faq.moreLink}
+          </a>
+        </p>
       </div>
-      <p className="mt-10 text-center text-base text-[#1E2643]/70">
-        Өөр асуулт байна уу?{" "}
-        <a href={MESSENGER_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-[#1E2643] underline underline-offset-4">
-          Messenger-ээр бичээрэй
-        </a>
-      </p>
-    </div>
-  </section>
-);
+    </section>
+  );
+};

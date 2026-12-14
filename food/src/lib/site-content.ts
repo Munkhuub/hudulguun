@@ -1,0 +1,350 @@
+// Every storefront text an admin can change in /admin/content. The values here are the defaults;
+// edited sections are stored by the API (/api/content) and merged on top with `mergeContent`.
+import { ABOUT_BODY, ABOUT_SOURCES } from "@/content/about-article";
+import { IDEAS } from "@/content/play-ideas";
+import { SAFETY_ARTICLE, SAFETY_INTRO, SAFETY_TITLE } from "@/content/safety-article";
+import { PRODUCT_CARD_DEFAULTS } from "@/lib/product-content";
+
+export type Field =
+  | { key: string; label: string; type: "text" | "textarea" | "markdown" | "lines"; help?: string }
+  | {
+      key: string;
+      label: string;
+      type: "items";
+      fields: Field[];
+      /** Fixed list: items can be edited but not added or removed (photos are tied to them). */
+      fixed?: boolean;
+      /** Field shown as each item's heading in the editor. */
+      itemTitle?: string;
+      help?: string;
+    };
+
+export type SectionDef = { id: keyof SiteContent; title: string; help?: string; fields: Field[] };
+
+const MD_HELP =
+  "## Том гарчиг · ### Жижиг гарчиг · - жагсаалт · **тод** · *налуу* · > ишлэл · --- зураас. Догол мөрийн хооронд хоосон мөр үлдээнэ. Холбоосыг https://… гэж бичихэд л болно.";
+const LINES_HELP = "Мөр бүрт нэг зүйл.";
+const PARAS_HELP = "Догол мөрийн хооронд хоосон мөр үлдээнэ.";
+
+export const DEFAULT_CONTENT = {
+  seo: {
+    title: "Hudul Guun — Хүүхдийн хөгжлийг дэмжих тоглоом, хэрэгсэл",
+    description:
+      "Хүүхдийн мэдрэхүй, тэнцвэр, булчингийн хөгжлийг тоглоомоор дэмжих хэрэгслүүд. EN71, GB 6675 стандарттай. Улаанбаатарт хүргэлттэй.",
+  },
+  nav: {
+    about: "Бидний тухай",
+    shop: "Дэлгүүр",
+    products: "Бүтээгдэхүүн",
+    play: "Тоглох арга",
+    safety: "Аюулгүй байдал",
+    faq: "Асуулт хариулт",
+    contact: "Холбоо барих",
+  },
+  hero: {
+    title: "Өвөл ч гэсэн гэртээ хөдөлгөөнтэй тоглоё",
+    text: "Мэдрэхүй, тэнцвэр, булчингийн хөгжлийг тоглоомоор дэмжих хэрэгслүүд. Улаанбаатар даяар хүргэлттэй.",
+    button: "Бүтээгдэхүүн үзэх",
+    trust: "EN71 · GB 6675 стандарт · Springbuds-ийн албан ёсны борлуулагч · Messenger-ээр зөвлөгөө",
+  },
+  products: {
+    title: "Бүтээгдэхүүн",
+    lead: "Тоглож хөгжих хэрэгслүүд — Улаанбаатар даяар хүргэлттэй.",
+  },
+  story: {
+    title1: "Хүүхэд хөлөөрөө мэдэрч сурна",
+    text1: "Хүүхдийн мэдрэхүй, тэнцвэр, хөдөлгөөнийг зэрэг хөгжүүлэх тоглоомон орчин юм.",
+    points1: ["Зөөлөн, хатууг ялгаж сурна", "Овгор, товгорыг мэдэрнэ", "Биеийн байрлалаа хянаж сурна", "Тэнцвэрээ ажиллуулна"],
+    title2: "6 төрлийн өөр бүтэцтэй гадаргуу",
+    text2:
+      "Нэг хэсгээс нөгөөд гишгэх бүрт хүүхэд алхалтаа хянаж, тэнцвэрээ барьж, бүх биеэ зэрэг ажиллуулна.\n\nМэдрэхүй, булчин, хөдөлгөөний хөгжил — нэг дор.",
+    button2: "Өнгөө сонгох",
+  },
+  playIdeas: {
+    title: "Гэртээ ингэж тоглодог",
+    lead: "{тоо} тоглох арга. Хүүхдийнхээ насыг сонгоод тохирохыг нь олоорой.",
+    showAll: "Бүгдийг харах",
+    ideas: IDEAS.map((i) => ({
+      title: i.title,
+      how: i.how,
+      age: i.age,
+      skills: i.skills,
+      product: i.product,
+      imageAlt: i.image?.alt ?? "",
+    })),
+  },
+  howToUse: {
+    title: "Яаж ашиглах вэ?",
+    items: [
+      "Өглөө хөл нүцгэн алхуулах",
+      "Тоглоомын зам болгох",
+      "“Өнгөн дээр үсэр” тоглоом",
+      "Баруун/зүүн, удаан/хурдан алхуулах",
+      "Нүдээ аниад мэдрэх тоглоом",
+      "Гадаах мэдрэх орчныг гэртээ бүрдүүлэх",
+    ],
+  },
+  playWays: {
+    title: "7 хөгжилтэй арга",
+    lead: "Нэг матт — олон тоглоом. Хүүхэд тань тоглож байхдаа хөгжинө.",
+    items: [
+      { title: "Нэг хөл дээр үсрэх", text: "Тэнцвэр, гуяны булчин" },
+      { title: "Хавсралттай үсрэлт", text: "Бүх биеийн булчинг идэвхжүүлнэ" },
+      { title: "Хажуу тийшээ эргэх", text: "Хэвлий, нурууны булчин, тэнцвэр" },
+      { title: "Эвлүүлж тоглох", text: "Гар хурууны нарийн булчин, анхаарал төвлөрөлт" },
+      { title: "Аав, ээжтэйгээ хамт тоглох", text: "Харилцаа, ээлжлэх, дараалал, дуурайх чадвар" },
+      { title: "Олон янзаар үсрэх", text: "Хүч, хурд, мэдрэхүй" },
+      { title: "Нүдээ боож хэлбэр дүрс таах", text: "Төсөөлөл, эргэцүүлэл, хурууны мэдрэхүй" },
+    ],
+    button: "Захиалах",
+  },
+  safety: {
+    title: "Аюулгүй & практик",
+    lead: "Бүх бүтээгдэхүүнээ аюулгүй байдлын стандарт, шинжилгээний тайлангаар нь нягталж сонгодог. Та итгэлтэй сонгоорой.",
+    intro: SAFETY_INTRO.join("\n\n"),
+    points: [
+      { title: "Олон улсын стандарт", text: "EN71, GB 6675 шаардлага хангасан" },
+      { title: "Шинжилгээний тайлантай", text: "Лабораторийн дүнг нь нягталсан" },
+      { title: "Албан ёсны борлуулагч", text: "Springbuds брэндийн эрхтэй" },
+      { title: "Итгэлтэй сонгоорой", text: "Нас, хэрэглэх зааврыг тодорхой бичсэн" },
+    ],
+    linkLabel: "Тоглоомын аюулгүй байдлын стандарт, шинжилгээний тайлбар",
+    articleTitle: SAFETY_TITLE,
+    article: SAFETY_ARTICLE,
+  },
+  about: {
+    title: "Бидний тухай",
+    body: ABOUT_BODY,
+    sourcesTitle: "Эх сурвалж",
+    sources: ABOUT_SOURCES,
+  },
+  faq: {
+    title: "Түгээмэл асуулт",
+    items: [
+      { q: "Төлбөрөө хэрхэн төлөх вэ?", a: "Захиалга өгсний дараа дансаар шилжүүлнэ. Гүйлгээний утга дээр захиалгын дугаараа бичнэ үү." },
+      {
+        q: "Хүргэлт хийдэг үү?",
+        a: "Улаанбаатар хот дотор хүргэлт 9,000₮. Мөн очиж авах боломжтой:\n• Яармаг, Ханбогд хотхон 402 байр\n• Жуков, Ромео Жульетта хотхон 46Б байр",
+      },
+      { q: "Бүртгүүлэхгүйгээр захиалж болох уу?", a: "Болно. Нэр, утас, хаягаа оруулаад шууд захиална." },
+    ],
+    more: "Өөр асуулт байна уу?",
+    moreLink: "Messenger-ээр бичээрэй",
+  },
+  footer: {
+    tagline: "Хүүхдийн мэдрэхүй, тэнцвэр, хөдөлгөөнийг тоглоомоор хөгжүүлэх хэрэгслүүд.",
+    menuTitle: "Цэс",
+    contactTitle: "Холбоо барих",
+    phone: "8904 0069",
+    deliveryTitle: "Хүргэлт",
+    delivery: "Хүргэлт 9,000₮ · Очиж авах: Яармаг, Жуков",
+    copyright: "Hudul Guun. Бүх эрх хуулиар хамгаалагдсан.",
+  },
+  productCards: {
+    items: PRODUCT_CARD_DEFAULTS,
+  },
+};
+
+export type SiteContent = typeof DEFAULT_CONTENT;
+
+const t = (key: string, label: string, help?: string): Field => ({ key, label, type: "text", help });
+const ta = (key: string, label: string, help?: string): Field => ({ key, label, type: "textarea", help });
+const md = (key: string, label: string): Field => ({ key, label, type: "markdown", help: MD_HELP });
+const lines = (key: string, label: string): Field => ({ key, label, type: "lines", help: LINES_HELP });
+
+export const SECTIONS: SectionDef[] = [
+  {
+    id: "hero",
+    title: "Нүүр хэсэг (баннер)",
+    fields: [t("title", "Гарчиг"), ta("text", "Тайлбар"), t("button", "Товчны текст"), t("trust", "Доод мөр (стандарт, итгэл)")],
+  },
+  { id: "products", title: "Бүтээгдэхүүн хэсэг", fields: [t("title", "Гарчиг"), ta("lead", "Тайлбар")] },
+  {
+    id: "productCards",
+    title: "Бүтээгдэхүүний карт",
+    help: "Бүтээгдэхүүний нэр, үнэ, зураг, «Дэлгэрэнгүй» тайлбарыг «Бүтээгдэхүүн» хэсгээс засна. Энд картын богино текст, асуултууд байна.",
+    fields: [
+      {
+        key: "items",
+        label: "Бүтээгдэхүүнүүд",
+        type: "items",
+        fixed: true,
+        itemTitle: "name",
+        fields: [
+          t("name", "Сайт дээр харагдах нэр"),
+          ta("summary", "Богино тайлбар"),
+          t("age", "Нас"),
+          lines("tags", "Шошго (Мэдрэхүй, Тэнцвэр …)"),
+          ta("benefit", "Онцлох мөр (хоосон байж болно)"),
+          {
+            key: "faq",
+            label: "Түгээмэл асуулт («Үнэ хэд вэ?» автоматаар нэмэгдэнэ)",
+            type: "items",
+            itemTitle: "q",
+            fields: [t("q", "Асуулт"), ta("a", "Хариулт")],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "story",
+    title: "Мэдрэхүйн матт (2 зурагтай хэсэг)",
+    fields: [
+      t("title1", "1-р хэсгийн гарчиг"),
+      ta("text1", "1-р хэсгийн текст"),
+      lines("points1", "1-р хэсгийн жагсаалт"),
+      t("title2", "2-р хэсгийн гарчиг"),
+      ta("text2", "2-р хэсгийн текст", PARAS_HELP),
+      t("button2", "Товчны текст"),
+    ],
+  },
+  {
+    id: "playIdeas",
+    title: "Гэртээ ингэж тоглодог",
+    help: "Зураг, насны шүүлтүүр нь тоглоом бүрт хэвээр үлдэнэ.",
+    fields: [
+      t("title", "Гарчиг"),
+      ta("lead", "Тайлбар", "{тоо} гэсэн газар тоглох аргын тоо орно."),
+      t("showAll", "«Бүгдийг харах» товч"),
+      {
+        key: "ideas",
+        label: "Тоглох аргууд",
+        type: "items",
+        fixed: true,
+        itemTitle: "title",
+        fields: [
+          t("title", "Нэр"),
+          ta("how", "Яаж тоглох"),
+          t("age", "Нас (картан дээр)"),
+          lines("skills", "Чадварууд"),
+          t("product", "Хэрэгсэл"),
+          ta("imageAlt", "Зургийн тайлбар (харааны бэрхшээлтэй хүмүүст)"),
+        ],
+      },
+    ],
+  },
+  { id: "howToUse", title: "Яаж ашиглах вэ?", fields: [t("title", "Гарчиг"), lines("items", "Жагсаалт")] },
+  {
+    id: "playWays",
+    title: "7 хөгжилтэй арга",
+    fields: [
+      t("title", "Гарчиг"),
+      ta("lead", "Тайлбар"),
+      { key: "items", label: "Аргууд", type: "items", itemTitle: "title", fields: [t("title", "Нэр"), t("text", "Тайлбар")] },
+      t("button", "Товчны текст (үнэ ард нь автоматаар гарна)"),
+    ],
+  },
+  {
+    id: "safety",
+    title: "Аюулгүй байдал",
+    fields: [
+      t("title", "Гарчиг"),
+      ta("lead", "Дэд гарчиг"),
+      ta("intro", "Танилцуулга (нүүр хуудас болон /safety хуудсанд)", PARAS_HELP),
+      { key: "points", label: "Дүрстэй 4 мөр", type: "items", fixed: true, itemTitle: "title", fields: [t("title", "Гарчиг"), t("text", "Тайлбар")] },
+      t("linkLabel", "Нийтлэл рүү очих товч"),
+      t("articleTitle", "Нийтлэлийн гарчиг (/safety)"),
+      md("article", "Нийтлэл (/safety)"),
+    ],
+  },
+  {
+    id: "about",
+    title: "Бидний тухай",
+    fields: [t("title", "Гарчиг"), md("body", "Текст"), t("sourcesTitle", "Эх сурвалжийн гарчиг"), md("sources", "Эх сурвалж")],
+  },
+  {
+    id: "faq",
+    title: "Түгээмэл асуулт (нүүр хуудас)",
+    fields: [
+      t("title", "Гарчиг"),
+      { key: "items", label: "Асуултууд", type: "items", itemTitle: "q", fields: [t("q", "Асуулт"), ta("a", "Хариулт")] },
+      t("more", "Доод мөр"),
+      t("moreLink", "Messenger холбоосын текст"),
+    ],
+  },
+  {
+    id: "nav",
+    title: "Цэс",
+    fields: [
+      t("about", "Бидний тухай"),
+      t("shop", "Дэлгүүр (дээд цэс)"),
+      t("products", "Бүтээгдэхүүн (доод цэс)"),
+      t("play", "Тоглох арга"),
+      t("safety", "Аюулгүй байдал"),
+      t("faq", "Асуулт хариулт"),
+      t("contact", "Холбоо барих (утасны цэс)"),
+    ],
+  },
+  {
+    id: "footer",
+    title: "Сайтын доод хэсэг",
+    fields: [
+      ta("tagline", "Богино тайлбар"),
+      t("menuTitle", "Цэсний гарчиг"),
+      t("contactTitle", "Холбоо барихын гарчиг"),
+      t("phone", "Утасны дугаар"),
+      t("deliveryTitle", "Хүргэлтийн гарчиг"),
+      t("delivery", "Хүргэлтийн мөр"),
+      t("copyright", "Зохиогчийн эрхийн мөр (оны дараа)"),
+    ],
+  },
+  {
+    id: "seo",
+    title: "Хайлт, Facebook-т харагдах",
+    help: "Google хайлт болон Facebook-т линк хуваалцахад гарах гарчиг, тайлбар.",
+    fields: [t("title", "Гарчиг"), ta("description", "Тайлбар")],
+  },
+];
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
+
+const blank = (fields: Field[]): Obj =>
+  Object.fromEntries(fields.map((f) => [f.key, f.type === "lines" || f.type === "items" ? [] : ""]));
+
+/** Takes from `override` only values of the right shape; everything else comes from `def`. */
+export const mergeFields = (fields: Field[], def: Obj, override: unknown): Obj => {
+  const out: Obj = { ...def };
+  if (!isObj(override)) return out;
+  for (const f of fields) {
+    const o = override[f.key];
+    if (f.type === "items") {
+      if (!Array.isArray(o)) continue;
+      const d = Array.isArray(def[f.key]) ? (def[f.key] as Obj[]) : [];
+      out[f.key] = f.fixed
+        ? d.map((item, i) => mergeFields(f.fields, item, o[i]))
+        : o.filter(isObj).map((item) => mergeFields(f.fields, blank(f.fields), item));
+    } else if (f.type === "lines") {
+      if (Array.isArray(o) && o.every((x) => typeof x === "string")) out[f.key] = o.map((x) => x.trim()).filter(Boolean);
+    } else if (typeof o === "string") {
+      out[f.key] = o;
+    }
+  }
+  return out;
+};
+
+export const mergeContent = (overrides: unknown): SiteContent => {
+  const out = { ...DEFAULT_CONTENT } as Record<string, unknown>;
+  if (isObj(overrides)) {
+    for (const s of SECTIONS) {
+      if (overrides[s.id] !== undefined) {
+        out[s.id] = mergeFields(s.fields, DEFAULT_CONTENT[s.id] as unknown as Obj, overrides[s.id]);
+      }
+    }
+  }
+  return out as unknown as SiteContent;
+};
+
+/** "Утас 8904 0069" → tel link. */
+export const phoneHref = (phone: string) => {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length === 8 ? `tel:+976${digits}` : `tel:${digits}`;
+};
+
+/** Splits text on blank lines into paragraphs. */
+export const paragraphs = (text: string) =>
+  text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);

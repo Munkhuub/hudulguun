@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FoodCard } from "./FoodCard";
 import { api } from "@/axios";
 import { CategorySkeleton } from "./CategorySkeleton";
-import { getContent } from "@/lib/product-content";
+import { useProductContent } from "@/components/SiteContentProvider";
 
 export type FoodsType = {
   foodName: string;
@@ -27,6 +27,7 @@ export const Foods = ({
   categoryName,
   selectedCategory,
 }: AppetizersType) => {
+  const getContent = useProductContent();
   const [foods, setFoods] = useState<FoodsType[]>([]);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -45,7 +46,7 @@ export const Foods = ({
     } finally {
       setLoading(false);
     }
-  }, [categoryId]);
+  }, [categoryId, getContent]);
 
   useEffect(() => {
     getFoods();

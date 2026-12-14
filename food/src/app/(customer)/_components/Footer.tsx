@@ -1,11 +1,16 @@
+"use client";
+
 import Link from "next/link";
 import FacebookIcon from "./_assets/FacebookIcon";
 import InstagramIcon from "./_assets/InstagramIcon";
-import { FACEBOOK_URL, INSTAGRAM_URL, MESSENGER_URL, PHONE } from "@/lib/brand";
+import { FACEBOOK_URL, INSTAGRAM_URL, MESSENGER_URL } from "@/lib/brand";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import { phoneHref } from "@/lib/site-content";
 
 const linkCls = "text-sm text-[#FFFFFF]/80 hover:text-[#FFFFFF] sm:text-base";
 
 export const Footer = () => {
+  const { footer, nav } = useSiteContent();
   return (
     <footer className="w-full">
       <div className="bg-[#1E2643] text-[#FFFFFF]">
@@ -18,23 +23,23 @@ export const Footer = () => {
             </div>
             <p className="mt-2 text-xs text-[#FFFFFF]/60">Play based learning tools</p>
             <p className="mt-5 max-w-xs text-sm text-[#FFFFFF]/75 sm:text-base">
-              Хүүхдийн мэдрэхүй, тэнцвэр, хөдөлгөөнийг тоглоомоор хөгжүүлэх хэрэгслүүд.
+              {footer.tagline}
             </p>
           </div>
 
-          <nav className="flex flex-col gap-3" aria-label="Цэс">
-            <h2 className="mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFFFF]/50 uppercase">Цэс</h2>
-            <Link href="/#story" className={linkCls}>Бидний тухай</Link>
-            <Link href="/#products" className={linkCls}>Бүтээгдэхүүн</Link>
-            <Link href="/#play" className={linkCls}>Тоглох арга</Link>
-            <Link href="/#safety" className={linkCls}>Аюулгүй байдал</Link>
-            <Link href="/#faq" className={linkCls}>Асуулт хариулт</Link>
+          <nav className="flex flex-col gap-3" aria-label={footer.menuTitle}>
+            <h2 className="mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFFFF]/50 uppercase">{footer.menuTitle}</h2>
+            <Link href="/#story" className={linkCls}>{nav.about}</Link>
+            <Link href="/#products" className={linkCls}>{nav.products}</Link>
+            <Link href="/#play" className={linkCls}>{nav.play}</Link>
+            <Link href="/#safety" className={linkCls}>{nav.safety}</Link>
+            <Link href="/#faq" className={linkCls}>{nav.faq}</Link>
           </nav>
 
           <div className="flex flex-col gap-3">
-            <h2 className="mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFFFF]/50 uppercase">Холбоо барих</h2>
-            <a href={PHONE.href} className={linkCls}>
-              Утас: {PHONE.label}
+            <h2 className="mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFFFF]/50 uppercase">{footer.contactTitle}</h2>
+            <a href={phoneHref(footer.phone)} className={linkCls}>
+              Утас: {footer.phone}
             </a>
             <a href={MESSENGER_URL} target="_blank" rel="noopener noreferrer" className={linkCls}>
               Messenger
@@ -59,14 +64,14 @@ export const Footer = () => {
               <InstagramIcon />
               Instagram
             </a>
-            <h2 className="mt-4 mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFFFF]/50 uppercase">Хүргэлт</h2>
-            <p className="text-sm text-[#FFFFFF]/80 sm:text-base">Хүргэлт 9,000₮ · Очиж авах: Яармаг, Жуков</p>
+            <h2 className="mt-4 mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFFFF]/50 uppercase">{footer.deliveryTitle}</h2>
+            <p className="text-sm text-[#FFFFFF]/80 sm:text-base">{footer.delivery}</p>
           </div>
         </div>
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="border-t border-[#FFFFFF]/15 py-6 text-sm text-[#FFFFFF]/55">
-            © {new Date().getFullYear()} Hudul Guun. Бүх эрх хуулиар хамгаалагдсан.
+            © {new Date().getFullYear()} {footer.copyright}
           </p>
         </div>
       </div>

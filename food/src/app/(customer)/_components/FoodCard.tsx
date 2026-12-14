@@ -7,7 +7,8 @@ import { ProductImage } from "@/components/ProductImage";
 import { ProductReviews } from "@/components/ProductReviews";
 import { PriceTag } from "@/components/PriceTag";
 import { formatPrice } from "@/lib/brand";
-import { getContent, getPhotoAlt, getReviewGroup } from "@/lib/product-content";
+import { getPhotoAlt, getReviewGroup } from "@/lib/product-content";
+import { useProductContent } from "@/components/SiteContentProvider";
 import { getPrice } from "@/lib/price";
 import { AddToCard } from "./AddToCard";
 import { FoodsType } from "./Foods";
@@ -20,10 +21,13 @@ type FoodCardProps = {
 const firstLine = (text: string) => text.replace(/[#*_>`]+/g, "").trim().split("\n")[0];
 
 export const FoodCard = ({ food }: FoodCardProps) => {
-  const content = getContent(food._id);
+  const content = useProductContent()(food._id);
   // Comments load only once the shopper opens "Дэлгэрэнгүй".
   const [moreOpen, setMoreOpen] = useState(false);
-  const faq = content?.faq && [...content.faq, { q: "Үнэ хэд вэ?", a: formatPrice(getPrice(food).current) }];
+  const faq = content?.faq && [
+    ...content.faq.filter((f) => f.q.trim()),
+    { q: "Үнэ хэд вэ?", a: formatPrice(getPrice(food).current) },
+  ];
 
   return (
     <article className="group flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white">

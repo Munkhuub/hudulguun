@@ -6,16 +6,18 @@ import { Menu, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/app/_providers/AuthProvider";
 import { MESSENGER_URL } from "@/lib/brand";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import type { SiteContent } from "@/lib/site-content";
 import CartDetail from "./CartDetail";
 import { UserProfile } from "./UserProfile";
 
 // Absolute anchors so the menu also works from /checkout etc.
-const NAV = [
-  { href: "/#story", label: "Бидний тухай" },
-  { href: "/#products", label: "Дэлгүүр" },
-  { href: "/#play", label: "Тоглох арга" },
-  { href: "/#safety", label: "Аюулгүй байдал" },
-  { href: "/#faq", label: "Асуулт хариулт" },
+const navItems = (nav: SiteContent["nav"]) => [
+  { href: "/#story", label: nav.about },
+  { href: "/#products", label: nav.shop },
+  { href: "/#play", label: nav.play },
+  { href: "/#safety", label: nav.safety },
+  { href: "/#faq", label: nav.faq },
 ];
 
 const Logo = () => (
@@ -30,6 +32,8 @@ const Logo = () => (
 
 export const Header = () => {
   const { user, loading } = useAuth();
+  const { nav } = useSiteContent();
+  const NAV = navItems(nav);
   const [menuOpen, setMenuOpen] = useState(false);
 
   // The open menu locks page scrolling, so a section link tapped inside it would not move the page.
@@ -80,7 +84,7 @@ export const Header = () => {
                   rel="noopener noreferrer"
                   className="font-display border-b border-[#1E2643]/10 py-4 text-xl font-semibold"
                 >
-                  Холбоо барих
+                  {nav.contact}
                 </a>
               </nav>
               {!loading && !user && (

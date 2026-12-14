@@ -3,16 +3,24 @@ import Link from "next/link";
 import { Header } from "../(customer)/_components/Header";
 import { Footer } from "../(customer)/_components/Footer";
 import { Markdown } from "@/components/Markdown";
-import { SAFETY_ARTICLE, SAFETY_INTRO, SAFETY_TITLE } from "@/content/safety-article";
+import { getSiteContent } from "@/lib/get-site-content";
+import { paragraphs } from "@/lib/site-content";
 
-export const metadata: Metadata = {
-  title: SAFETY_TITLE,
-  description: SAFETY_INTRO[0],
-  alternates: { canonical: "/safety" },
-  openGraph: { title: SAFETY_TITLE, description: SAFETY_INTRO[0], url: "/safety" },
-};
+export const revalidate = 30;
 
-export default function SafetyPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const { safety } = await getSiteContent();
+  const description = paragraphs(safety.intro)[0] ?? "";
+  return {
+    title: safety.articleTitle,
+    description,
+    alternates: { canonical: "/safety" },
+    openGraph: { title: safety.articleTitle, description, url: "/safety" },
+  };
+}
+
+export default async function SafetyPage() {
+  const { safety } = await getSiteContent();
   return (
     <div className="w-full bg-white">
       <Header />
@@ -20,14 +28,14 @@ export default function SafetyPage() {
         <Link href="/#safety" className="text-sm text-[#1E2643]/60 underline-offset-4 hover:underline">
           ← Нүүр хуудас
         </Link>
-        <h1 className="mt-4 font-display text-3xl font-semibold text-[#1E2643] sm:text-4xl">{SAFETY_TITLE}</h1>
+        <h1 className="mt-4 font-display text-3xl font-semibold text-[#1E2643] sm:text-4xl">{safety.articleTitle}</h1>
         <div className="mt-6 flex flex-col gap-4 text-lg leading-relaxed text-[#1E2643]/85">
-          {SAFETY_INTRO.map((p) => (
+          {paragraphs(safety.intro).map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
         <div className="mt-6">
-          <Markdown text={SAFETY_ARTICLE} />
+          <Markdown text={safety.article} />
         </div>
       </main>
       <Footer />

@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "./(customer)/_components/CartContext";
 import { AuthProvider } from "./_providers/AuthProvider";
 import { SITE_URL } from "@/lib/brand";
+import { SiteContentProvider } from "@/components/SiteContentProvider";
+import { getSiteContent } from "@/lib/get-site-content";
 
 const nunito = Nunito({
   variable: "--font-nunito",
@@ -27,11 +29,12 @@ const unbounded = Unbounded({
   display: "swap",
 });
 
-const TITLE = "Hudul Guun — Хүүхдийн хөгжлийг дэмжих тоглоом, хэрэгсэл";
-const DESCRIPTION =
-  "Хүүхдийн мэдрэхүй, тэнцвэр, булчингийн хөгжлийг тоглоомоор дэмжих хэрэгслүүд. EN71, GB 6675 стандарттай. Улаанбаатарт хүргэлттэй.";
-
-export const metadata: Metadata = {
+// Title and description are edited in /admin/content ("Хайлт, Facebook-т харагдах").
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo, hero } = await getSiteContent();
+  const TITLE = seo.title;
+  const DESCRIPTION = seo.description;
+  return {
   metadataBase: new URL(SITE_URL),
   title: { default: TITLE, template: "%s — Hudul Guun" },
   description: DESCRIPTION,
@@ -44,31 +47,35 @@ export const metadata: Metadata = {
     siteName: "Hudul Guun",
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Өвөл ч гэсэн гэртээ хөдөлгөөнтэй тоглоё — Hudul Guun мэдрэхүйн матт" }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: `${hero.title} — Hudul Guun мэдрэхүйн матт` }],
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og.jpg"] },
-};
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#FFFFFF",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const content = await getSiteContent();
   return (
     <html lang="mn">
       <body
         className={`${nunito.variable} ${montserrat.variable} ${unbounded.variable} font-sans antialiased`}
       >
-        <AuthProvider>
-          <CartProvider>
-            {children}
-            <Toaster />
-          </CartProvider>
-        </AuthProvider>
+        <SiteContentProvider content={content}>
+          <AuthProvider>
+            <CartProvider>
+              {children}
+              <Toaster />
+            </CartProvider>
+          </AuthProvider>
+        </SiteContentProvider>
       </body>
     </html>
   );

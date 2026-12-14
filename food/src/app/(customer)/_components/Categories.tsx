@@ -1,4 +1,5 @@
 import { CategoryType } from "@/app/page";
+import { useSiteContent } from "@/components/SiteContentProvider";
 
 type CategoryProps = {
   category: CategoryType[];
@@ -18,13 +19,14 @@ export const Categories = ({
   setSelectedCategory,
   handleAllDishesClick,
 }: CategoryProps) => {
+  const { products } = useSiteContent();
   return (
     <div className="mx-auto w-full max-w-7xl px-5 pt-20 sm:px-6 sm:pt-24 lg:px-8">
       <h2 className="font-display text-center text-[2rem] leading-tight font-medium tracking-[-0.01em] sm:text-[2.75rem]">
-        Бүтээгдэхүүн
+        {products.title}
       </h2>
       <p className="mx-auto mt-4 max-w-2xl text-center text-base text-[#1E2643]/70 sm:text-lg">
-        Тоглож хөгжих хэрэгслүүд — Улаанбаатар даяар хүргэлттэй.
+        {products.lead}
       </p>
 
       {/* A filter with a single category is noise — only show it when there's a choice. */}

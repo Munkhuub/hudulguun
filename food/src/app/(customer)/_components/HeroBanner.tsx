@@ -1,6 +1,7 @@
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { BANNER_DESKTOP, BANNER_MOBILE, type Banner, isExternalLink } from "@/lib/banner";
+import { useSiteContent } from "@/components/SiteContentProvider";
 
 const DEFAULT_ALT = "Тод өнгийн 6 ширхэг мэдрэхүйн матт";
 
@@ -47,25 +48,28 @@ const UploadedBanner = ({ banner }: { banner: Banner }) => {
   );
 };
 
-const HeroText = () => (
+const HeroText = () => {
+  const { hero } = useSiteContent();
+  return (
   <div>
     <h1 className="font-display text-[2rem] leading-[1.15] font-semibold tracking-[-0.01em] text-[#1E2643] sm:text-[2.75rem] lg:text-[3.25rem]">
-      Өвөл ч гэсэн гэртээ хөдөлгөөнтэй тоглоё
+      {hero.title}
     </h1>
     <p className="mt-4 max-w-xl text-base leading-relaxed text-[#1E2643]/75 sm:mt-5 sm:text-lg">
-      Мэдрэхүй, тэнцвэр, булчингийн хөгжлийг тоглоомоор дэмжих хэрэгслүүд. Улаанбаатар даяар хүргэлттэй.
+      {hero.text}
     </p>
     <a
       href="#products"
       className="mt-6 inline-flex h-12 items-center rounded-full bg-[#1E2643] px-7 text-base font-medium text-white transition hover:bg-[#141A30] sm:mt-8"
     >
-      Бүтээгдэхүүн үзэх
+      {hero.button}
     </a>
     <p className="mt-5 text-sm text-[#1E2643]/70">
-      EN71 · GB 6675 стандарт · Springbuds-ийн албан ёсны борлуулагч · Messenger-ээр зөвлөгөө
+      {hero.trust}
     </p>
   </div>
-);
+  );
+};
 
 /**
  * Shown until an admin uploads a banner: headline next to the product photo on the photo's own

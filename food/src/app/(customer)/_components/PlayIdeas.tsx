@@ -3,180 +3,13 @@
 import Image from "next/image";
 import { useState } from "react";
 import { container, sectionTitle } from "./HomeSections";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import { IDEAS, type Age, type Idea } from "@/content/play-ideas";
 
-// Play ideas for the sensory mat, stepping stones and balance path. Written in our own words;
-// the first 8 show at once, the rest under "Бүгдийг харах".
+// Play ideas for the sensory mat, stepping stones and balance path. Texts are edited in
+// /admin/content; photos and age filters come from content/play-ideas.ts (same order).
+// The first 8 show at once, the rest under "Бүгдийг харах".
 
-type Age = "0-1" | "1-3" | "3+";
-
-type Idea = {
-  title: string;
-  how: string;
-  age: string;
-  ages: Age[];
-  skills: string[];
-  product: string;
-  image?: { src: string; alt: string };
-};
-
-const IDEAS: Idea[] = [
-  {
-    title: "Хөл нүцгэн алхах",
-    how: "Маттуудыг дараалуулан тавиад хөл нүцгэн алхана.",
-    age: "1+",
-    ages: ["1-3", "3+"],
-    skills: ["Мэдрэхүй", "Хөлийн нум"],
-    product: "Мэдрэхүйн матт",
-    image: { src: "/images/play/barefoot-path.jpg", alt: "Хүүхэд мэдрэхүйн матт дээр хөл нүцгэн алхаж байна" },
-  },
-  {
-    title: "Шалан дээр гишгэхгүй алхах",
-    how: "Зөвхөн матт, чулуун дээр гишгэнэ. Шалан дээр хөл тавьж болохгүй.",
-    age: "3+",
-    ages: ["3+"],
-    skills: ["Тэнцвэр", "Төлөвлөлт"],
-    product: "Тэнцвэрийн чулуу, матт",
-    image: { src: "/images/play/floor-is-lava.jpg", alt: "Хүүхэд шалан дээр гишгэлгүй тэнцвэрийн чулуун дээр хөл нүцгэн зогсож байна" },
-  },
-  {
-    title: "Даалгавар биелүүлэх",
-    how: "Чулуу бүр дээр нэг даалгавар хийнэ: 3 удаа суух, нэг хөл дээр 10 секунд зогсох, мэлхий шиг үсрэх.",
-    age: "3+",
-    ages: ["3+"],
-    skills: ["Хүч", "Тэнцвэр"],
-    product: "Матт, чулуу",
-    image: { src: "/images/play/task-islands.jpg", alt: "Хоёр хүүхэд өнгө өнгийн тэнцвэрийн чулуун дээр гишгэж байна" },
-  },
-  {
-    title: "Тоглоом зөөх",
-    how: "Жижиг тоглоом, оймс, цаасан бөмбөгийг гараар эсвэл хөлийн хуруугаар зөөж сагсанд хийнэ.",
-    age: "2+",
-    ages: ["1-3", "3+"],
-    skills: ["Нарийн хөдөлгөөн", "Мэдрэхүй"],
-    product: "Мэдрэхүйн матт",
-    image: { src: "/images/play/ant-trail.jpg", alt: "Хүүхэд мэдрэхүйн матт дээгүүр тоглоомон машин явуулж байна" },
-  },
-  {
-    title: "Хөлөөрөө мэдрэх",
-    how: "Хүүхэд суугаад эсвэл таны гараас барьж зогсоод өөр өөр гадаргуу дээр хөлөө тавина. «Зөөлөн», «барзгар» гэж нэрлэж өгөөрэй.",
-    age: "1–2",
-    ages: ["0-1", "1-3"],
-    skills: ["Мэдрэхүй", "Зогсолт"],
-    product: "Мэдрэхүйн матт",
-    image: { src: "/images/play/first-steps.jpg", alt: "Хүүхэд мэдрэхүйн матт дээр хөл нүцгэн сууж тоглож байна" },
-  },
-  {
-    title: "Амьтны хөдөлгөөн дуурайж тоглох",
-    how: "Мэлхий шиг үсрэх, заан шиг хүнд алхах, бар шиг мөлхөх.",
-    age: "2+",
-    ages: ["1-3", "3+"],
-    skills: ["Хөдөлгөөн", "Төсөөлөл"],
-    product: "Матт, тэнцвэрийн зам",
-    image: { src: "/images/play/animal-walk.jpg", alt: "Хүүхэд мэдрэхүйн матт дээгүүр дөрвөн хөллөн мөлхөж байна" },
-  },
-  {
-    title: "Гүүрээр алхах",
-    how: "Хоёр чулууг модон замаар холбож дээгүүр нь алхана.",
-    age: "3+",
-    ages: ["3+"],
-    skills: ["Тэнцвэр", "Зориг"],
-    product: "Тэнцвэрийн зам + чулуу",
-    image: { src: "/images/play/balance-bridge.jpg", alt: "Хүүхэд чулуугаар холбосон модон тэнцвэрийн замаар алхаж байна" },
-  },
-  {
-    title: "Саадтай зам",
-    how: "Чулуу, гүүр, маттыг хослуулж дээгүүр нь үсрэх, доогуур нь мөлхөх, тойрох зам хийнэ.",
-    age: "3+",
-    ages: ["3+"],
-    skills: ["Авхаалж", "Өөртөө итгэх"],
-    product: "Бүх хэрэгсэл",
-    image: { src: "/images/play/obstacle-course.jpg", alt: "Гэрийн өрөөнд тэнцвэрийн зам, чулуу, мэдрэхүйн маттаар хийсэн саадтай зам" },
-  },
-  {
-    title: "Ус юүлэх",
-    how: "Чулууг эргүүлж сав болгоод ус хийж, нэгээс нөгөөд юүлнэ. Усны дэргэд хүүхдээ ганцааранг нь бүү орхиорой.",
-    age: "2+",
-    ages: ["1-3", "3+"],
-    skills: ["Гарын булчин", "Зохицуулалт"],
-    product: "Тэнцвэрийн чулуу",
-    image: { src: "/images/play/water-play.jpg", alt: "Хүүхдийн гар улаан чулуугаар ус юүлж байна" },
-  },
-  {
-    title: "Ангилж тоглох",
-    how: "Чулууг эргүүлж сав болгоод боргоцой, хайрга, элсийг ангилж хийнэ. Жижиг зүйл амандаа хийхээс сэргийлж хажууд нь байгаарай.",
-    age: "3+",
-    ages: ["3+"],
-    skills: ["Нарийн хөдөлгөөн", "Ангилах"],
-    product: "Тэнцвэрийн чулуу",
-    image: { src: "/images/play/nature-sort.jpg", alt: "Хүүхэд боргоцой, хайрга, элсийг өнгө өнгийн чулуун саванд ангилж байна" },
-  },
-  {
-    title: "Савлуур хийх",
-    how: "Эргүүлсэн чулуун дээр модон зам тавиад хоёр талд нь тоглоом суулгаж, аль нь хүнд болохыг харна.",
-    age: "3+",
-    ages: ["3+"],
-    skills: ["Тэнцвэр", "Сэтгэлгээ"],
-    product: "Тэнцвэрийн зам + чулуу",
-    image: { src: "/images/play/seesaw.jpg", alt: "Чулуу, модон замаар хийсэн савлуур дээр хоёр зөөлөн тоглоом сууж байна" },
-  },
-  {
-    title: "Янз бүрээр алхах",
-    how: "Нэг замаар хөлийн үзүүрээр, өсгийгөөр, хажуугаар, оцон шувуу шиг алхана.",
-    age: "2+",
-    ages: ["1-3", "3+"],
-    skills: ["Тэнцвэр", "Хөлийн булчин"],
-    product: "Матт, тэнцвэрийн зам",
-    image: { src: "/images/play/walk-styles.jpg", alt: "Хүүхэд чулуугаар холбосон модон замаар гараа дэлгэн алхаж байна" },
-  },
-  {
-    title: "Таг цуглуулах",
-    how: "Зарим матт дээр лонхны таг тавина. Хүүхэд өөр өөр алхаагаар очиж түүгээд сагсанд хийнэ.",
-    age: "3+",
-    ages: ["3+"],
-    skills: ["Алхаа", "Тэнцвэр"],
-    product: "Матт, чулуу",
-  },
-  {
-    title: "Нэг хөл дээр зогсох",
-    how: "Нэг матт дээр гараа далавч болгон нэг хөл дээр зогсож, удаан эргэнэ. Багачууд таны гараас барина.",
-    age: "3+",
-    ages: ["3+"],
-    skills: ["Тэнцвэр", "Гол булчин"],
-    product: "Матт, чулуу",
-  },
-  {
-    title: "Унтахын өмнө алхах",
-    how: "Үлгэр сонсонгоо матт дээгүүр аажуухан алхаж, дараа нь хөлөө зөөлөн иллэнэ.",
-    age: "2+",
-    ages: ["1-3", "3+"],
-    skills: ["Тайвшрал", "Мэдрэхүй"],
-    product: "Мэдрэхүйн матт",
-  },
-  {
-    title: "Мөлхөж, авирах",
-    how: "Матт дээгүүр мөлхөж, намхан чулуун дээр авирна.",
-    age: "6–18 сар",
-    ages: ["0-1", "1-3"],
-    skills: ["Мөр, нуруу", "Зохицуулалт"],
-    product: "Матт, чулуу",
-  },
-  {
-    title: "Шүдээ угаахдаа хөдлөх",
-    how: "Шүдээ угаахдаа матт дээр зогсож, хөлийн үзүүр дээр өндийж, байрандаа алхана.",
-    age: "3+",
-    ages: ["3+"],
-    skills: ["Хөлийн булчин", "Биеийн байдал"],
-    product: "Мэдрэхүйн матт",
-  },
-  {
-    title: "Гэдсэн дээр хэвтэх",
-    how: "Нярай хүүхдийг матт дээр гэдсээр нь хэвтүүлж, гараараа гадаргууг мэдрүүлнэ.",
-    age: "0–6 сар",
-    ages: ["0-1"],
-    skills: ["Хүзүү, нуруу", "Гарын мэдрэхүй"],
-    product: "Мэдрэхүйн матт",
-  },
-];
 
 const FILTERS: { key: Age | "all"; label: string }[] = [
   { key: "all", label: "Бүгд" },
@@ -215,18 +48,32 @@ const IdeaCard = ({ idea }: { idea: Idea }) => (
 );
 
 export const PlayIdeas = () => {
+  const { playIdeas } = useSiteContent();
+  const ideas: Idea[] = IDEAS.map((base, i) => {
+    const t = playIdeas.ideas[i];
+    if (!t) return base;
+    return {
+      ...base,
+      title: t.title,
+      how: t.how,
+      age: t.age,
+      skills: t.skills,
+      product: t.product,
+      image: base.image ? { src: base.image.src, alt: t.imageAlt || base.image.alt } : undefined,
+    };
+  });
   const [age, setAge] = useState<Age | "all">("all");
   const [showAll, setShowAll] = useState(false);
 
-  const matching = IDEAS.filter((i) => age === "all" || i.ages.includes(age));
+  const matching = ideas.filter((i) => age === "all" || i.ages.includes(age));
   const visible = showAll ? matching : matching.slice(0, FIRST);
 
   return (
     <section id="play-ideas" className="scroll-mt-24 bg-[#F6F6F6]">
       <div className={`${container} py-20 sm:py-28`}>
-        <h2 className={sectionTitle}>Гэртээ ингэж тоглодог</h2>
+        <h2 className={sectionTitle}>{playIdeas.title}</h2>
         <p className="mx-auto mt-4 max-w-2xl text-center text-base text-[#1E2643]/70 sm:text-lg">
-          {IDEAS.length} тоглох арга. Хүүхдийнхээ насыг сонгоод тохирохыг нь олоорой.
+          {playIdeas.lead.replace("{тоо}", String(ideas.length))}
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Насаар шүүх">
@@ -247,7 +94,7 @@ export const PlayIdeas = () => {
 
         <ul className="mx-auto mt-10 grid max-w-6xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {visible.map((idea) => (
-            <IdeaCard key={idea.title} idea={idea} />
+            <IdeaCard key={`${idea.title}-${idea.image?.src ?? ""}`} idea={idea} />
           ))}
         </ul>
 
@@ -258,7 +105,7 @@ export const PlayIdeas = () => {
               onClick={() => setShowAll(true)}
               className="inline-flex h-12 items-center rounded-full bg-[#1E2643] px-7 text-base font-medium text-white transition hover:bg-[#141A30]"
             >
-              Бүгдийг харах ({matching.length})
+              {playIdeas.showAll} ({matching.length})
             </button>
           </div>
         ) : null}

@@ -134,3 +134,40 @@ export const PRICE_LIST = [
   { key: "path", ids: [PATH_SET], label: "Тэнцвэрийн зам + Stepping stones", fallback: 289000 },
   { key: "pathWheel", ids: [PATH_WHEEL_SET], label: "Тэнцвэрийн зам + Stepping stones + Дугуйт суурь", fallback: 359000 },
 ] as const;
+
+/** Card texts as the admin edits them (/admin/content → "Бүтээгдэхүүний карт"). Photos stay above. */
+export type ProductCardText = {
+  id: string;
+  name: string;
+  summary: string;
+  age: string;
+  tags: string[];
+  benefit: string;
+  faq: { q: string; a: string }[];
+};
+
+export const PRODUCT_CARD_DEFAULTS: ProductCardText[] = Object.entries(CONTENT).map(([id, c]) => ({
+  id,
+  name: c.name,
+  summary: c.summary,
+  age: c.age,
+  tags: c.tags,
+  benefit: c.benefit ?? "",
+  faq: c.faq ?? [],
+}));
+
+/** Built-in content with the admin's edited card text on top. */
+export const withCardText = (productId: string, cards: ProductCardText[]): ProductContent | undefined => {
+  const base = CONTENT[productId];
+  const card = cards.find((c) => c.id === productId);
+  if (!base || !card) return base;
+  return {
+    ...base,
+    name: card.name || base.name,
+    summary: card.summary,
+    age: card.age,
+    tags: card.tags,
+    benefit: card.benefit || undefined,
+    faq: card.faq,
+  };
+};
