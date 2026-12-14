@@ -134,19 +134,19 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#E4E4E7] flex flex-col gap-6 pt-6 pb-13 pl-6 pr-10">
+    <div className="min-h-screen w-full min-w-0 bg-[#E4E4E7] flex flex-col gap-6 pt-6 pb-13 px-4 md:pl-6 md:pr-10">
       <div className="ml-auto">
         <UserProfile />
       </div>
-      <div className="bg-white h-[800px] rounded-lg px-4">
-        <div className="flex justify-between py-4">
+      <div className="bg-white md:min-h-[800px] rounded-lg px-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:justify-between py-4">
           <div>
             <p className="text-xl font-bold">Захиалга</p>
             <p className="text-xs text-[#71717A]">
               {filteredOrders.length} захиалга
             </p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap sm:flex-nowrap gap-3">
             <Select
               value={String(itemsPerPage)}
               onValueChange={handleItemsPerPageChange}
@@ -169,7 +169,59 @@ export default function Home() {
             )}
           </div>
         </div>
-        <div className="overflow-auto max-h-[70vh]">
+        {/* Phone: one card per order, everything visible without sideways scrolling. */}
+        <ul className="md:hidden flex flex-col gap-3 pb-4">
+          {currentOrders.map((order) => (
+            <li key={order._id} className="rounded-xl border border-[#E4E4E7] p-4 text-sm text-[#71717A]">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-semibold text-black break-words">
+                    {order.customerName || order.user?.name || order.user?.email || "Зочин"}
+                  </p>
+                  {order.phone && (
+                    <a href={`tel:${order.phone}`} className="block text-[#0066CC] hover:underline">
+                      {order.phone}
+                    </a>
+                  )}
+                  <p className="text-xs">
+                    {order.orderNumber || `#${order._id.slice(-6).toUpperCase()}`} ·{" "}<span className="whitespace-nowrap">
+                    {formatDate(new Date(order.createdAt), "yyyy / MM / dd")}</span>
+                  </p>
+                </div>
+                <div className="shrink-0">
+                  <OrderStatusSelect order={order} />
+                </div>
+              </div>
+              <ul className="mt-3 flex flex-col gap-1 border-t border-[#F4F4F5] pt-3">
+                {order.foodOrderItems.map((item, i) => (
+                  <li key={(item.food?._id ?? "deleted") + i} className="flex justify-between gap-3">
+                    <span className="min-w-0 text-[#1E2643]">
+                      {item.food?.foodName ?? "Устгагдсан бүтээгдэхүүн"}
+                      {item.variant ? <span className="block text-xs text-[#71717A]">{item.variant}</span> : null}
+                    </span>
+                    <span className="shrink-0">x{item.quantity}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 font-semibold text-black">
+                {order.totalPrice.toLocaleString("en-US")}₮
+                {!!order.deliveryFee && (
+                  <span className="ml-2 text-xs font-normal text-[#71717A]">
+                    Хүргэлт {order.deliveryFee.toLocaleString("en-US")}₮ орсон
+                  </span>
+                )}
+              </p>
+              {(order.shippingAddress || order.user?.address) && (
+                <p className="mt-1 break-words">{order.shippingAddress || order.user?.address}</p>
+              )}
+              {order.note && <p className="mt-1 text-[#1E2643] break-words">📝 {order.note}</p>}
+            </li>
+          ))}
+          {filteredOrders.length === 0 && (
+            <li className="text-center py-8 text-gray-500">Сонгосон хугацаанд захиалга олдсонгүй</li>
+          )}
+        </ul>
+        <div className="hidden md:block overflow-auto max-h-[70vh]">
           <table className="text-[#71717A] w-full text-left">
             <thead className="w-full h-13 border-y-[1px] border-[#F4F4F5CC] ">
               <tr>
@@ -249,7 +301,7 @@ export default function Home() {
           </table>
         </div>
       </div>
-      <div className="h-16 ml-auto">
+      <div className="h-16 md:ml-auto">
         <PaginationAdmin
           currentPage={currentPage}
           totalPages={totalPages}
