@@ -107,7 +107,7 @@ export function HomePage({ banner, prices }: { banner: Banner | null; prices: Ho
         <PlayWays prices={prices} />
         <Safety />
         <FounderStory />
-        <Faq prices={prices} />
+        <Faq />
         <Footer />
       </div>
     </div>

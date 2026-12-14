@@ -2,7 +2,9 @@ import { Plus } from "lucide-react";
 import { ProductDescription } from "@/components/ProductDescription";
 import { ProductImage } from "@/components/ProductImage";
 import { PriceTag } from "@/components/PriceTag";
+import { formatPrice } from "@/lib/brand";
 import { getContent, getPhotoAlt } from "@/lib/product-content";
+import { getPrice } from "@/lib/price";
 import { AddToCard } from "./AddToCard";
 import { FoodsType } from "./Foods";
 
@@ -15,6 +17,7 @@ const firstLine = (text: string) => text.replace(/[#*_>`]+/g, "").trim().split("
 
 export const FoodCard = ({ food }: FoodCardProps) => {
   const content = getContent(food._id);
+  const faq = content?.faq && [...content.faq, { q: "Үнэ хэд вэ?", a: formatPrice(getPrice(food).current) }];
 
   return (
     <article className="group flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white">
@@ -57,6 +60,22 @@ export const FoodCard = ({ food }: FoodCardProps) => {
             </summary>
             <div className="border-t border-[#1E2643]/10 pt-4">
               <ProductDescription text={food.ingredients} />
+              {faq && (
+                <div className="mt-5">
+                  <p className="text-sm font-semibold text-[#1E2643]">Түгээмэл асуулт</p>
+                  <div className="mt-2 border-t border-[#1E2643]/10">
+                    {faq.map((f) => (
+                      <details key={f.q} className="group/q border-b border-[#1E2643]/10">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2 text-sm font-medium text-[#1E2643] [&::-webkit-details-marker]:hidden">
+                          {f.q}
+                          <Plus className="size-4 shrink-0 transition-transform duration-200 group-open/q:rotate-45" aria-hidden />
+                        </summary>
+                        <p className="pb-3 text-sm text-[#1E2643]/70">{f.a}</p>
+                      </details>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </details>
         </div>
