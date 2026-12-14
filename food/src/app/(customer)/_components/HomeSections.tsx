@@ -1,7 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Check, Footprints, Plus, Puzzle, ShieldCheck, Sparkles } from "lucide-react";
 import { MESSENGER_URL, formatPrice } from "@/lib/brand";
 import type { HomePrice } from "@/lib/price";
+import { SAFETY_INTRO } from "@/content/safety-article";
 
 // Clean, Stapelstein-like rhythm: white / light-grey sections, centred medium-weight headings.
 export const container = "mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8";
@@ -279,6 +281,11 @@ export const Safety = () => (
     <div className={`${container} py-20 sm:py-28`}>
       <h2 className={sectionTitle}>Аюулгүй & практик</h2>
       <p className={sectionLead}>Хүүхдэд аюулгүй, эцэг эхэд хэрэглэхэд амар.</p>
+      <div className="mx-auto mt-10 flex max-w-3xl flex-col gap-4 text-base leading-relaxed text-[#1E2643]/80 sm:text-lg">
+        {SAFETY_INTRO.map((p) => (
+          <p key={p}>{p}</p>
+        ))}
+      </div>
       <ul className="mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
         {SAFETY.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex flex-col items-center text-center">
@@ -290,6 +297,14 @@ export const Safety = () => (
           </li>
         ))}
       </ul>
+      <div className="mt-12 text-center">
+        <Link
+          href="/safety"
+          className="inline-flex min-h-11 items-center rounded-full border border-[#1E2643] px-6 text-sm font-semibold text-[#1E2643] transition-colors hover:bg-[#1E2643] hover:text-white"
+        >
+          Тоглоомын аюулгүй байдлын стандарт, шинжилгээний тайлбар
+        </Link>
+      </div>
     </div>
   </section>
 );
