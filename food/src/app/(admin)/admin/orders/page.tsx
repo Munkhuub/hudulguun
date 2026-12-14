@@ -1,12 +1,12 @@
 "use client";
-import { ChevronsUpDown } from "lucide-react";
+import { ChevronsUpDown, Search } from "lucide-react";
 import { DatePickerWithRange } from "../_components/DatePicker";
 import { Button } from "@/components/ui/button";
 import AddressToggler from "./_components/AddressToggler";
 import { PaginationAdmin } from "../_components/PaginationAdmin";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth, User } from "@/app/_providers/AuthProvider";
-import { formatDate, isAfter, isBefore, isEqual, parseISO } from "date-fns";
+import { endOfDay, formatDate, parseISO, startOfDay } from "date-fns";
 import OrderStatusSelect from "./_components/OrderStatusSelect";
 import { DateRange } from "react-day-picker";
 import {
@@ -20,6 +20,17 @@ import OrderedFoodView from "./_components/OrderedFoodView";
 import { api } from "@/axios";
 import { UserProfile } from "@/app/(customer)/_components/UserProfile";
 import { toast } from "sonner";
+import { ORDER_STATUS_LABELS } from "@/app/(customer)/_components/OrderHistory";
+import { cn } from "@/lib/utils";
+
+const STATUS_TABS = ["Pending", "Paid", "Shipped", "Delivered", "Canceled"] as const;
+const STATUS_DOT: Record<string, string> = {
+  Pending: "bg-red-500",
+  Paid: "bg-blue-500",
+  Shipped: "bg-amber-500",
+  Delivered: "bg-green-500",
+  Canceled: "bg-zinc-400",
+};
 
 export type ordersType = {
   user: User | null;
@@ -41,16 +52,16 @@ export type ordersType = {
 };
 export default function Home() {
   const [orders, setOrders] = useState<ordersType[]>([]);
-  const [filteredOrders, setFilteredOrders] = useState<ordersType[]>([]);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [query, setQuery] = useState("");
   const { user } = useAuth();
   const getAllOrders = useCallback(async () => {
     try {
       const { data } = await api.get(`/orders/all`);
       setOrders(data.order ?? []);
-      setFilteredOrders(data.order ?? []);
     } catch (error) {
       console.error("Failed to load orders:", error);
       toast.error("Захиалга ачааллаж чадсангүй");
@@ -61,51 +72,66 @@ export default function Home() {
     getAllOrders();
   }, [getAllOrders]);
 
-  useEffect(() => {
-    if (!dateRange || !dateRange.from) {
-      setFilteredOrders(orders);
-      return;
-    }
-
-    
-    const filtered = orders.filter((order) => {
-      const orderDate = parseISO(order.createdAt);
-
-      
-      if (dateRange.from && !dateRange.to) {
-        return (
-          isEqual(orderDate, dateRange.from) ||
-          isAfter(orderDate, dateRange.from)
-        );
-      }
-
-     
-      if (dateRange.from && dateRange.to) {
-        return (
-          (isEqual(orderDate, dateRange.from) ||
-            isAfter(orderDate, dateRange.from)) &&
-          (isEqual(orderDate, dateRange.to) ||
-            isBefore(orderDate, dateRange.to))
-        );
-      }
-
-      return true;
+  // Filters, in order: date range → search text → status tab.
+  const dateFiltered = useMemo(() => {
+    if (!dateRange?.from) return orders;
+    const from = startOfDay(dateRange.from).getTime();
+    const to = dateRange.to ? endOfDay(dateRange.to).getTime() : Infinity;
+    return orders.filter((order) => {
+      const t = parseISO(order.createdAt).getTime();
+      return t >= from && t <= to;
     });
+  }, [orders, dateRange]);
 
-    setFilteredOrders(filtered);
-  }, [dateRange, orders]);
+  const searched = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return dateFiltered;
+    const qDigits = q.replace(/\D/g, "");
+    return dateFiltered.filter((order) => {
+      const texts = [
+        order.customerName,
+        order.user?.name,
+        order.user?.email,
+        order.orderNumber,
+        order._id.slice(-6),
+        order.shippingAddress,
+        ...order.foodOrderItems.map((i) => i.food?.foodName),
+      ];
+      if (texts.some((v) => v && v.toLowerCase().includes(q))) return true;
+      return !!qDigits && qDigits.length >= 3 && !!order.phone && order.phone.includes(qDigits);
+    });
+  }, [dateFiltered, query]);
 
-  
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const order of searched) counts[order.status] = (counts[order.status] ?? 0) + 1;
+    return counts;
+  }, [searched]);
+
+  const filteredOrders = useMemo(
+    () => (statusFilter === "all" ? searched : searched.filter((o) => o.status === statusFilter)),
+    [searched, statusFilter]
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, query, dateRange]);
+
   const handleDateRangeChange = (range: DateRange | undefined) => {
     setDateRange(range);
   };
 
-  
   const resetFilters = () => {
     setDateRange(undefined);
-    setFilteredOrders(orders);
   };
- 
+
+  // Keep counts and tabs right after a status change.
+  const handleStatusChange = useCallback((id: string, status: string) => {
+    setOrders((prev) => prev.map((o) => (o._id === id ? { ...o, status } : o)));
+  }, []);
+
+  const isFiltered = statusFilter !== "all" || !!query.trim() || !!dateRange?.from;
+
   const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
@@ -138,20 +164,20 @@ export default function Home() {
       <div className="ml-auto">
         <UserProfile />
       </div>
-      <div className="bg-white md:min-h-[800px] rounded-lg px-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-between py-4">
-          <div>
+      <div className="bg-white md:min-h-[800px] rounded-lg px-4 flex flex-col md:block">
+        <div className="contents md:flex md:flex-row md:justify-between md:py-4">
+          <div className="pt-4 pb-3 md:p-0">
             <p className="text-xl font-bold">Захиалга</p>
             <p className="text-xs text-[#71717A]">
               {filteredOrders.length} захиалга
             </p>
           </div>
-          <div className="flex flex-wrap sm:flex-nowrap gap-3">
+          <div className="flex gap-3 max-md:order-1 max-md:pb-3">
             <Select
               value={String(itemsPerPage)}
               onValueChange={handleItemsPerPageChange}
             >
-              <SelectTrigger className="w-[120px]">
+              <SelectTrigger className="w-[120px] shrink-0">
                 <SelectValue placeholder="Хуудсанд" />
               </SelectTrigger>
               <SelectContent>
@@ -161,16 +187,59 @@ export default function Home() {
                 <SelectItem value="50">50 / хуудас</SelectItem>
               </SelectContent>
             </Select>
-            <DatePickerWithRange onDateRangeChange={handleDateRangeChange} />
+            <DatePickerWithRange className="max-md:min-w-0 max-md:flex-1" onDateRangeChange={handleDateRangeChange} />
             {dateRange && (
-              <Button onClick={resetFilters} variant="outline">
+              <Button onClick={resetFilters} variant="outline" className="shrink-0">
                 Шүүлтүүр арилгах
               </Button>
             )}
           </div>
         </div>
+        <div className="flex flex-col gap-3 pb-4">
+          <label className="relative block">
+            <span className="sr-only">Захиалга хайх</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#71717A]" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Нэр, утас, захиалгын дугаар…"
+              className="h-11 w-full rounded-full border border-[#E4E4E7] bg-white pl-9 pr-4 text-base md:text-sm outline-none focus:border-[#18181B] md:max-w-sm"
+            />
+          </label>
+          <div
+            role="group"
+            aria-label="Төлөвөөр шүүх"
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {(["all", ...STATUS_TABS] as string[]).map((status) => {
+              const active = statusFilter === status;
+              const count = status === "all" ? searched.length : statusCounts[status] ?? 0;
+              return (
+                <button
+                  key={status}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setStatusFilter(status)}
+                  className={cn(
+                    "flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm transition-colors",
+                    active
+                      ? "border-[#18181B] bg-[#18181B] text-white"
+                      : "border-[#E4E4E7] bg-white text-[#3F3F46] hover:bg-[#F4F4F5]"
+                  )}
+                >
+                  {status !== "all" && <span className={cn("size-2 rounded-full", STATUS_DOT[status])} aria-hidden />}
+                  {status === "all" ? "Бүгд" : ORDER_STATUS_LABELS[status]}
+                  <span className={cn("rounded-full px-1.5 text-xs", active ? "bg-white/20" : "bg-[#F4F4F5]")}>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
         {/* Phone: one card per order, everything visible without sideways scrolling. */}
-        <ul className="md:hidden flex flex-col gap-3 pb-4">
+        <ul className="md:hidden flex flex-col gap-3 pb-4 max-md:order-2">
           {currentOrders.map((order) => (
             <li key={order._id} className="rounded-xl border border-[#E4E4E7] p-4 text-sm text-[#71717A]">
               <div className="flex items-start justify-between gap-3">
@@ -189,7 +258,7 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="shrink-0">
-                  <OrderStatusSelect order={order} />
+                  <OrderStatusSelect order={order} onStatusChange={handleStatusChange} />
                 </div>
               </div>
               <ul className="mt-3 flex flex-col gap-1 border-t border-[#F4F4F5] pt-3">
@@ -218,7 +287,7 @@ export default function Home() {
             </li>
           ))}
           {filteredOrders.length === 0 && (
-            <li className="text-center py-8 text-gray-500">Сонгосон хугацаанд захиалга олдсонгүй</li>
+            <li className="text-center py-8 text-gray-500">{isFiltered ? "Тохирох захиалга олдсонгүй" : "Одоогоор захиалга алга"}</li>
           )}
         </ul>
         <div className="hidden md:block overflow-auto max-h-[70vh]">
@@ -286,14 +355,14 @@ export default function Home() {
                     {order.note && <p className="mt-1 text-[#1E2643]">📝 {order.note}</p>}
                   </td>
                   <td className="w-40 p-4">
-                    <OrderStatusSelect order={order} />
+                    <OrderStatusSelect order={order} onStatusChange={handleStatusChange} />
                   </td>
                 </tr>
               ))}
               {filteredOrders.length === 0 && (
                 <tr>
                   <td colSpan={8} className="text-center py-8 text-gray-500">
-                    Сонгосон хугацаанд захиалга олдсонгүй
+                    {isFiltered ? "Тохирох захиалга олдсонгүй" : "Одоогоор захиалга алга"}
                   </td>
                 </tr>
               )}

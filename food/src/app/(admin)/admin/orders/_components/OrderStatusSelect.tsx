@@ -15,13 +15,14 @@ import { cn } from "@/lib/utils";
 import { api } from "@/axios";
 type statusProps = {
   order: ordersType;
+  onStatusChange?: (id: string, status: string) => void;
 };
 
 import { ORDER_STATUS_LABELS as STATUS_LABELS } from "@/app/(customer)/_components/OrderHistory";
 
 const statusOptions = ["Pending", "Paid", "Shipped", "Delivered", "Canceled"];
 
-const OrderStatusSelect = ({ order }: statusProps) => {
+const OrderStatusSelect = ({ order, onStatusChange }: statusProps) => {
   const [newStatus, setNewStatus] = useState(order.status);
   const handleSelectStatus = async (status: string) => {
     const previous = newStatus;
@@ -29,6 +30,7 @@ const OrderStatusSelect = ({ order }: statusProps) => {
     try {
       await api.put(`/orders/${order._id}`, { status });
       toast.success("Төлөв шинэчлэгдлээ");
+      onStatusChange?.(order._id, status);
     } catch (error) {
       console.error("Failed to update status", error);
       setNewStatus(previous); // revert so the UI matches the database
