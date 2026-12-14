@@ -70,7 +70,7 @@ export const FoodCard = ({ food }: FoodCardProps) => {
                           {f.q}
                           <Plus className="size-4 shrink-0 transition-transform duration-200 group-open/q:rotate-45" aria-hidden />
                         </summary>
-                        <p className="pb-3 text-sm text-[#1E2643]/70">{f.a}</p>
+                        <p className="pb-3 text-sm whitespace-pre-line text-[#1E2643]/70">{f.a}</p>
                       </details>
                     ))}
                   </div>
