@@ -12,6 +12,9 @@ export const sectionTitle =
   "font-display text-center text-[2rem] leading-tight font-medium tracking-[-0.01em] text-[#1E2643] sm:text-[2.75rem]";
 const sectionLead = "mx-auto mt-4 max-w-2xl text-center text-base text-[#1E2643]/70 sm:text-lg";
 
+// "1–4", "180-аас": keep the parts on one line (word joiner around the dash; editable text, so done at render).
+const noBreakAtDash = (text: string) => text.replace(/(\S)([–-])(?=\S)/g, "$1\u2060$2\u2060");
+
 /* ── Editorial: alternating image / text ────────────────────── */
 
 type StoryProps = {
@@ -140,7 +143,7 @@ export const Development = () => {
         {development.note && (
           <p className="mx-auto mt-8 flex max-w-3xl items-start justify-center gap-2 text-center text-sm text-[#1E2643]/60">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>{development.note}</span>
+            <span>{noBreakAtDash(development.note)}</span>
           </p>
         )}
 
