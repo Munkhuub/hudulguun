@@ -1,5 +1,6 @@
 import { TabsContent } from "@/components/ui/tabs";
 import React from "react";
+import Link from "next/link";
 import { formatDate } from "date-fns";
 import OrderFoodIcon from "./_assets/OrderFoodIcon";
 import OrderDateIcon from "./_assets/OrderDateIcon";
@@ -13,6 +14,9 @@ export type OrderHistoryItem = {
   createdAt: string;
   foodOrderItems: Array<{ food: { foodName: string } | null; quantity: number; variant?: string }>;
   shippingAddress: string;
+  paymentMethod?: string;
+  payToken?: string;
+  paidAt?: string;
 };
 
 export const ORDER_STATUS_LABELS: Record<string, string> = {
@@ -78,6 +82,14 @@ const OrderHistory = ({ orderHistory, isLoadingOrders }: OrderHistoryProps) => {
                   <OrderMapIcon />
                   <span className="truncate">{order.shippingAddress}</span>
                 </div>
+              )}
+              {order.status === "Pending" && order.paymentMethod === "online" && order.payToken && !order.paidAt && (
+                <Link
+                  href={`/checkout/success?n=${encodeURIComponent(order.orderNumber ?? "")}&t=${order.payToken}`}
+                  className="flex h-11 items-center justify-center rounded-full bg-[#1E2643] font-semibold text-white"
+                >
+                  Төлбөр төлөх
+                </Link>
               )}
             </li>
           ))}

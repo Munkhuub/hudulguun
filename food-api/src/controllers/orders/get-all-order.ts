@@ -1,7 +1,9 @@
 import { orderModel } from "../../models/food-order.model";
+import { syncRecentPayments } from "../../utils/order-payment";
 
 export const getAllOrder = async (req, res) => {
   try {
+    await syncRecentPayments().catch((e) => console.error("Payment sync failed:", e?.message ?? e));
     const order = await orderModel
       .find({})
       .populate("foodOrderItems.food")

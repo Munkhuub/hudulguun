@@ -115,7 +115,7 @@ Price shown = `isPreOrder && preOrderPrice ? preOrderPrice : price`. No buyer li
 ## 8. Checkout & payment (MVP)
 
 - Guest checkout: name, phone, address — no forced sign-up.
-- Payment: **bank transfer** with order number as reference (MVP) → later **QPay / SocialPay**.
+- Payment: online via **Wire** hosted page when `WIRE_API_KEY` is set (`food-api/src/utils/order-payment.ts`; an order becomes Paid only after the API reads the payment back from Wire), otherwise **bank transfer** with order number as reference.
 - Delivery: Улаанбаатар хүргэлт + орон нутаг (via unaa/bus); delivery fee configurable in admin.
 - After order: confirmation page + "Facebook Messenger-ээр холбогдох" button.
 
@@ -147,7 +147,7 @@ Price shown = `isPreOrder && preOrderPrice ? preOrderPrice : price`. No buyer li
 - Public routing: `/api/*` → api, everything else → web. Same domain, so no CORS.
 - Binding: `web` → `api` as `API_INTERNAL_URL` (runtime, server functions only). Use `fetchPageData()` from `food/src/lib/server-api.ts` for server-side calls (build reads the live site; a runtime failure keeps the last good page); browser code uses `@/axios` ("/api"). Never set API_INTERNAL_URL manually.
 - Local: `npm run dev` in both folders — API on **3001**, web pinned to **3002** (never let the web take 3001: `/api/*` would proxy to itself and time out). `food/.env` has `API_PROXY_URL=http://localhost:3001` (next.config rewrites `/api/*` to it). Or run `vercel dev` at the root.
-- Vercel env vars: `MONGODB_URI`, `MONGODB_DB`, `JWT_SECRET`.
+- Vercel env vars: `MONGODB_URI`, `MONGODB_DB`, `JWT_SECRET`; online payment (wire.mn): `WIRE_API_KEY` (unset = bank transfer only), `WIRE_WEBHOOK_SECRET` (webhook URL `/api/payments/webhook`). Wire has live keys only — never put one in a local `.env`.
 
 ## 12. Conventions / notes
 

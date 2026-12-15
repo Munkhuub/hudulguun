@@ -1,8 +1,9 @@
 import { isValidObjectId } from "mongoose";
-import { randomInt } from "crypto";
+import { randomBytes, randomInt } from "crypto";
 import { orderModel } from "../../models/food-order.model";
 import { foodModel } from "../../models/food.model";
 import { effectivePrice } from "../../utils/price";
+import { wireEnabled } from "../../utils/wire";
 import { deliveryFee as getDeliveryFee, PICKUP_POINTS } from "../../utils/delivery";
 
 const MAX_QTY_PER_ITEM = 99;
@@ -26,6 +27,8 @@ const publicOrder = (o: any) => ({
   district: o.district,
   shippingAddress: o.shippingAddress,
   foodOrderItems: o.foodOrderItems,
+  payToken: o.payToken,
+  payOnline: o.paymentMethod === "online" && wireEnabled(),
 });
 
 // Guests and logged-in users can order. The client only sends WHAT it wants and who it is;
@@ -122,7 +125,8 @@ export const createOrderController = async (req, res) => {
       deliveryFee,
       shippingAddress: isPickup ? `Очиж авах: ${pickupAddress}` : district ? `${district}, ${address}` : address,
       note,
-      paymentMethod: "bank_transfer",
+      paymentMethod: wireEnabled() ? "online" : "bank_transfer",
+      payToken: randomBytes(24).toString("hex"),
       totalPrice,
       foodOrderItems: orderItems,
       status: "Pending" as const,

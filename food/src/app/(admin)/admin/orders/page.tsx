@@ -49,6 +49,7 @@ export type ordersType = {
   customerName?: string;
   phone?: string;
   note?: string;
+  paidAt?: string; // set when Wire confirmed an online payment
 };
 export default function Home() {
   const [orders, setOrders] = useState<ordersType[]>([]);
@@ -283,6 +284,7 @@ export default function Home() {
               {(order.shippingAddress || order.user?.address) && (
                 <p className="mt-1 break-words">{order.shippingAddress || order.user?.address}</p>
               )}
+              {order.paidAt && <PaidOnline at={order.paidAt} />}
               {order.note && <p className="mt-1 text-[#1E2643] break-words">📝 {order.note}</p>}
             </li>
           ))}
@@ -352,6 +354,7 @@ export default function Home() {
                       address={order.shippingAddress || order.user?.address}
                       maxLength={57}
                     />
+                    {order.paidAt && <PaidOnline at={order.paidAt} />}
                     {order.note && <p className="mt-1 text-[#1E2643]">📝 {order.note}</p>}
                   </td>
                   <td className="w-40 p-4">
@@ -380,3 +383,9 @@ export default function Home() {
     </div>
   );
 }
+
+const PaidOnline = ({ at }: { at: string }) => (
+  <p className="mt-1 text-sm font-semibold text-green-700">
+    ✓ Онлайнаар төлсөн · {new Date(at).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short" })}
+  </p>
+);

@@ -11,6 +11,7 @@ import userRouter from "./routes/user.route";
 import bannerRouter from "./routes/banner.route";
 import reviewRouter from "./routes/review.route";
 import contentRouter from "./routes/content.route";
+import paymentRouter from "./routes/payment.route";
 import { connectToDatabase } from "./database/connect-to-db";
 
 config();
@@ -47,11 +48,20 @@ api
   .use("/user", userRouter)
   .use("/banners", bannerRouter)
   .use("/reviews", reviewRouter)
-  .use("/content", contentRouter);
+  .use("/content", contentRouter)
+  .use("/payments", paymentRouter);
 
 app
   .use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined))
-  .use(express.json({ limit: "1mb" }))
+  .use(
+    express.json({
+      limit: "1mb",
+      // Webhook signatures are computed over the exact bytes that were sent.
+      verify: (req, _res, buf) => {
+        (req as any).rawBody = buf;
+      },
+    })
+  )
   .use("/api", api)
   .use("/", api)
   .use((_req, res) => {

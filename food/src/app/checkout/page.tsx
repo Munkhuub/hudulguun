@@ -15,7 +15,7 @@ import { useAuth } from "../_providers/AuthProvider";
 import { api } from "@/axios";
 import { ProductImage } from "@/components/ProductImage";
 import { COUNTRYSIDE, DELIVERY_FEE, PICKUP_POINTS, getDeliveryFee } from "@/lib/delivery";
-import { BANK, DISTRICTS, LAST_ORDER_KEY } from "./constants";
+import { BANK, DISTRICTS, LAST_ORDER_KEY, startPayment, successPath } from "./constants";
 
 const fmt = (n: number) => `${n.toLocaleString("en-US")}₮`;
 
@@ -55,9 +55,28 @@ export default function CheckoutPage() {
   const { cartItems, hydrated, calculateTotal, clearCart, removeProducts, syncCart } = useCart();
   const { user } = useAuth();
   const [submitting, setSubmitting] = useState(false);
+  const leaving = useRef(false);
   // One key per checkout attempt: a double tap or a retry after a timeout returns the same order.
   const idempotencyKey = useRef<string>("");
   if (!idempotencyKey.current) idempotencyKey.current = newKey();
+
+  // Some browsers bring this page back frozen instead of loading the address again.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted && leaving.current) window.location.reload();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
+  // Only changes the text here; the API decides how the order is paid.
+  const [payOnline, setPayOnline] = useState(false);
+  useEffect(() => {
+    api.get("/payments/config").then(
+      ({ data }) => setPayOnline(data?.online === true),
+      () => undefined,
+    );
+  }, []);
 
   const itemsTotal = Number(calculateTotal());
 
@@ -111,9 +130,18 @@ export default function CheckoutPage() {
       } catch {
         // storage blocked — the success page falls back to a generic message
       }
+      // The order exists now. If the payment page can't be opened, the success page has a pay button.
+      const payUrl = data.order.payOnline ? await startPayment(data.order.payToken).catch(() => null) : null;
       clearCart();
       idempotencyKey.current = newKey();
-      router.replace(`/checkout/success?n=${encodeURIComponent(data.order.orderNumber ?? "")}`);
+      if (payUrl) {
+        leaving.current = true; // keep the button disabled until the browser has left the page
+        // "Back" from the payment page should open the order, not an empty checkout.
+        window.history.replaceState(null, "", successPath(data.order));
+        window.location.assign(payUrl);
+      } else {
+        router.replace(successPath(data.order));
+      }
     } catch (error) {
       const res = isAxiosError(error) ? error.response : undefined;
       const msg: string | undefined = res?.data?.message;
@@ -134,7 +162,7 @@ export default function CheckoutPage() {
         toast.error("Захиалга илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.");
       }
     } finally {
-      setSubmitting(false);
+      if (!leaving.current) setSubmitting(false);
     }
   };
 
@@ -146,6 +174,10 @@ export default function CheckoutPage() {
 
         {!hydrated ? (
           <div className="mt-6 h-64 animate-pulse rounded-3xl bg-[#1E2643]/5" />
+        ) : leaving.current ? (
+          <div className="mt-6 rounded-3xl bg-white p-8 text-center" role="status">
+            Төлбөрийн хуудас руу шилжиж байна...
+          </div>
         ) : cartItems.length === 0 ? (
           <div className="mt-6 rounded-3xl bg-white p-8 text-center">
             <p className="text-[#1E2643]/60">Таны сагс хоосон байна.</p>
@@ -277,8 +309,12 @@ export default function CheckoutPage() {
                 <span className="font-display font-bold">{fmt(total)}</span>
               </div>
               <div className="rounded-2xl bg-[#F6F6F6] p-3 text-sm text-[#1E2643]/70">
-                <p className="font-semibold text-[#1E2643]">Төлбөр: Дансаар шилжүүлэх</p>
-                {BANK.account
+                <p className="font-semibold text-[#1E2643]">
+                  {payOnline ? "Төлбөр: Онлайнаар төлөх" : "Төлбөр: Дансаар шилжүүлэх"}
+                </p>
+                {payOnline
+                  ? "Захиалга баталгаажуулмагц төлбөрийн хуудас нээгдэнэ. QR код эсвэл банкны аппаараа төлнө."
+                  : BANK.account
                   ? "Захиалгын дугаараа гүйлгээний утга дээр бичнэ. Дансны мэдээлэл дараагийн алхамд гарна."
                   : "Захиалга өгсний дараа бид тантай холбогдож төлбөрийн мэдээллийг өгнө."}
               </div>
@@ -287,7 +323,7 @@ export default function CheckoutPage() {
                 disabled={submitting}
                 className="h-12 w-full rounded-full bg-[#1E2643] text-base font-semibold text-white transition hover:bg-black disabled:opacity-60"
               >
-                {submitting ? "Илгээж байна..." : `Захиалга баталгаажуулах · ${fmt(total)}`}
+                {submitting ? "Илгээж байна..." : `${payOnline ? "Захиалаад төлөх" : "Захиалга баталгаажуулах"} · ${fmt(total)}`}
               </button>
             </aside>
           </form>

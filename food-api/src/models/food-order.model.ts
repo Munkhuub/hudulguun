@@ -28,7 +28,14 @@ const orderSchema = new Schema({
   // For pickup orders this holds the pickup point.
   shippingAddress: { type: String, required: false },
   note: { type: String, default: "" },
-  paymentMethod: { type: String, default: "bank_transfer" },
+  paymentMethod: { type: String, default: "bank_transfer" }, // or "online" (Wire)
+  // Secret link for the buyer (guests have no account) to see and pay the order.
+  payToken: { type: String },
+  paymentIntentId: { type: String },
+  paymentAttempt: { type: Number, default: 0 },
+  checkoutUrl: { type: String, default: "" },
+  // Set only when Wire confirms the payment.
+  paidAt: { type: Date },
   totalPrice: { type: Number, required: true },
   foodOrderItems: { type: [OrderItemSchema], default: [], required: true },
   status: { type: String, enum: ORDER_STATUSES, default: "Pending" },
@@ -41,5 +48,7 @@ orderSchema.index({ phone: 1 });
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ orderNumber: 1 }, { unique: true, sparse: true });
 orderSchema.index({ idempotencyKey: 1 }, { unique: true, sparse: true });
+orderSchema.index({ payToken: 1 }, { unique: true, sparse: true });
+orderSchema.index({ paymentIntentId: 1 }, { sparse: true });
 
 export const orderModel = model("order", orderSchema);
