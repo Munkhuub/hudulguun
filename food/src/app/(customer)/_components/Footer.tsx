@@ -4,6 +4,7 @@ import Link from "next/link";
 import FacebookIcon from "./_assets/FacebookIcon";
 import InstagramIcon from "./_assets/InstagramIcon";
 import { FACEBOOK_URL, INSTAGRAM_URL, MESSENGER_URL } from "@/lib/brand";
+import { Logo } from "@/components/Logo";
 import { useSiteContent } from "@/components/SiteContentProvider";
 import { phoneHref } from "@/lib/site-content";
 
@@ -16,12 +17,7 @@ export const Footer = () => {
       <div className="bg-[#1E2643] text-[#FFFFFF]">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 sm:py-20 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
           <div>
-            <div className="font-logo text-xl leading-[1.15] font-semibold tracking-[0.3em]">
-              HUDUL
-              <br />
-              GUUN
-            </div>
-            <p className="mt-2 text-xs text-[#FFFFFF]/60">Play based learning tools</p>
+            <Logo white className="h-24" />
             <p className="mt-5 max-w-xs text-sm text-[#FFFFFF]/75 sm:text-base">
               {footer.tagline}
             </p>

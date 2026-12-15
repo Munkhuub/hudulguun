@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat, Nunito, Unbounded } from "next/font/google";
+import { Montserrat, Nunito } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "./(customer)/_components/CartContext";
@@ -19,13 +19,6 @@ const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin", "cyrillic", "cyrillic-ext"],
   weight: ["500", "600", "700"],
-  display: "swap",
-});
-
-// Logo wordmark only
-const unbounded = Unbounded({
-  variable: "--font-unbounded",
-  subsets: ["latin", "cyrillic", "cyrillic-ext"], // ext = Mongolian ү, ө
   display: "swap",
 });
 
@@ -66,7 +59,7 @@ export default async function RootLayout({
   return (
     <html lang="mn">
       <body
-        className={`${nunito.variable} ${montserrat.variable} ${unbounded.variable} font-sans antialiased`}
+        className={`${nunito.variable} ${montserrat.variable} font-sans antialiased`}
       >
         <SiteContentProvider content={content}>
           <AuthProvider>

@@ -1,4 +1,5 @@
 "use client";
+import { Logo } from "@/components/Logo";
 import { useAuth } from "@/app/_providers/AuthProvider";
 import { LayoutDashboardIcon, TruckIcon, MenuIcon, XIcon, ImageIcon, MessageSquareIcon, TypeIcon } from "lucide-react";
 import Link from "next/link";
@@ -51,12 +52,8 @@ export const SideBar = () => {
           <Link href="/" onClick={closeMobileMenu}>
             <div className="flex gap-3 items-center">
               <div>
-                <div className="font-logo text-base font-semibold leading-[1.15] tracking-[0.3em]">
-                  HUDUL
-                  <br />
-                  GUUN
-                </div>
-                <p className="text-xs text-gray-600">Админ</p>
+                <Logo className="h-16" />
+                <p className="mt-1 text-xs text-gray-600">Админ</p>
               </div>
             </div>
           </Link>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Menu, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/app/_providers/AuthProvider";
+import { Logo } from "@/components/Logo";
 import { MESSENGER_URL } from "@/lib/brand";
 import { useSiteContent } from "@/components/SiteContentProvider";
 import type { SiteContent } from "@/lib/site-content";
@@ -21,13 +22,9 @@ const navItems = (nav: SiteContent["nav"]) => [
   { href: "/#faq", label: nav.faq },
 ];
 
-const Logo = () => (
-  <Link href="/" className="shrink-0 text-[#1E2643]" aria-label="Hudul Guun — нүүр хуудас">
-    <span className="font-logo block text-[15px] leading-[1.1] font-semibold tracking-[0.3em] sm:text-base">
-      HUDUL
-      <br />
-      GUUN
-    </span>
+const HomeLogo = () => (
+  <Link href="/" className="shrink-0 self-center" aria-label="Hudul Guun — нүүр хуудас">
+    <Logo className="h-12 sm:h-[54px] lg:h-[68px]" />
   </Link>
 );
 
@@ -67,7 +64,9 @@ export const Header = () => {
             </SheetTrigger>
             <SheetContent side="left" className="w-[85%] border-none bg-[#FFFFFF] p-6">
               <SheetTitle className="sr-only">Цэс</SheetTitle>
-              <Logo />
+              <div>
+                <HomeLogo />
+              </div>
               <nav className="mt-8 flex flex-col" aria-label="Үндсэн цэс">
                 {NAV.map((n) => (
                   <Link
@@ -107,7 +106,7 @@ export const Header = () => {
             </SheetContent>
           </Sheet>
 
-          <Logo />
+          <HomeLogo />
 
           <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 xl:flex" aria-label="Үндсэн цэс">
             {NAV.map((n) => (
