@@ -51,7 +51,7 @@ Do renames incrementally (model → controller → route → frontend) so the ap
 | `/products` | Grid, category filter |
 | `/products/[slug]` | Gallery, color variant switch (Бүдэг / Тод), price (pre-order vs regular), qty, add to cart, description sections from §6 |
 | `/cart` | Cart (existing CartDetail) |
-| `/checkout` | Name, phone (8 digits), city/district/khoroo, address, note; payment method; guest checkout allowed |
+| `/checkout` | Name, phone (8 digits), city/district/khoroo, address, note; payment method; account required (email + password on the same form) |
 | `/orders` | Order history (logged-in) |
 | `/admin` | Products, variants, stock, pre-order limit, orders + status |
 
@@ -114,9 +114,10 @@ Price shown = `isPreOrder && preOrderPrice ? preOrderPrice : price`. No buyer li
 
 ## 8. Checkout & payment (MVP)
 
-- Guest checkout: name, phone, address — no forced sign-up.
+- An account is required: checkout has email + password fields that create the account, or sign in when the email already has one (`signUpOrIn`). `POST /orders` needs a login.
 - Payment: online via **Wire** hosted page when `WIRE_API_KEY` is set (`food-api/src/utils/order-payment.ts`; an order becomes Paid only after the API reads the payment back from Wire), otherwise **bank transfer** with order number as reference.
 - Delivery: Улаанбаатар хүргэлт + орон нутаг (via unaa/bus); delivery fee configurable in admin.
+- Email: the buyer gets one confirmation when the order becomes Paid (`food-api/src/utils/order-mail.ts`), only when `MAIL_USER` + `MAIL_PASSWORD` are set. Delivery promise in Ulaanbaatar: 24–48 hours.
 - After order: confirmation page + "Facebook Messenger-ээр холбогдох" button.
 
 ## 9. Roadmap
@@ -124,7 +125,7 @@ Price shown = `isPreOrder && preOrderPrice ? preOrderPrice : price`. No buyer li
 1. **Rebrand UI** — header/footer/logo/colors/fonts, Mongolian copy, remove food wording.
 2. **Product model + admin** — replace food model, variants, pre-order fields; seed the Sensory Mat.
 3. **Product page + cart** — variant selection, pre-order price logic.
-4. **Checkout + orders** — guest checkout, server-side pricing, admin order statuses.
+4. **Checkout + orders** — checkout, server-side pricing, admin order statuses.
 5. **Polish** — SEO/OG tags (Facebook share preview), metadata in Mongolian, responsive QA, analytics/Meta Pixel.
 6. **Later** — QPay, more products, reviews, discount codes.
 
@@ -147,7 +148,7 @@ Price shown = `isPreOrder && preOrderPrice ? preOrderPrice : price`. No buyer li
 - Public routing: `/api/*` → api, everything else → web. Same domain, so no CORS.
 - Binding: `web` → `api` as `API_INTERNAL_URL` (runtime, server functions only). Use `fetchPageData()` from `food/src/lib/server-api.ts` for server-side calls (build reads the live site; a runtime failure keeps the last good page); browser code uses `@/axios` ("/api"). Never set API_INTERNAL_URL manually.
 - Local: `npm run dev` in both folders — API on **3001**, web pinned to **3002** (never let the web take 3001: `/api/*` would proxy to itself and time out). `food/.env` has `API_PROXY_URL=http://localhost:3001` (next.config rewrites `/api/*` to it). Or run `vercel dev` at the root.
-- Vercel env vars: `MONGODB_URI`, `MONGODB_DB`, `JWT_SECRET`; online payment (wire.mn): `WIRE_API_KEY` (unset = bank transfer only), `WIRE_WEBHOOK_SECRET` (webhook URL `/api/payments/webhook`). Wire has live keys only — never put one in a local `.env`.
+- Vercel env vars: `MONGODB_URI`, `MONGODB_DB`, `JWT_SECRET`; online payment (wire.mn): `WIRE_API_KEY` (unset = bank transfer only), `WIRE_WEBHOOK_SECRET` (webhook URL `/api/payments/webhook`); order emails: `MAIL_USER` (Gmail address), `MAIL_PASSWORD` (Gmail app password). Wire has live keys only — never put one in a local `.env`.
 
 ## 12. Conventions / notes
 

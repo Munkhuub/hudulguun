@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { isAxiosError } from "axios";
+import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { Header } from "../(customer)/_components/Header";
 import { Footer } from "../(customer)/_components/Footer";
@@ -19,7 +20,9 @@ import { BANK, DISTRICTS, LAST_ORDER_KEY, startPayment, successPath } from "./co
 
 const fmt = (n: number) => `${n.toLocaleString("en-US")}₮`;
 
-const schema = z.object({
+const baseSchema = z.object({
+  email: z.string().trim(),
+  password: z.string(),
   name: z.string().trim().min(2, "Нэрээ оруулна уу").max(80),
   phone: z
     .string()
@@ -30,8 +33,14 @@ const schema = z.object({
   district: z.string(),
   address: z.string().trim().max(500),
   note: z.string().trim().max(500).optional(),
-}).superRefine((v, ctx) => {
+});
+// Buyers who are not signed in also fill in the account fields.
+const makeSchema = (needsAccount: boolean) => baseSchema.superRefine((v, ctx) => {
   const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+  if (needsAccount) {
+    if (!z.string().email().safeParse(v.email).success) issue("email", "Имэйл хаягаа зөв оруулна уу");
+    if (v.password.length < 8) issue("password", "Нууц үг хамгийн багадаа 8 тэмдэгт байна");
+  }
   if (v.deliveryMethod === "pickup") {
     if (!v.pickupPoint) issue("pickupPoint", "Очиж авах байршлаа сонгоно уу");
     return;
@@ -39,8 +48,8 @@ const schema = z.object({
   if (!v.district) issue("district", "Дүүрэг / байршлаа сонгоно уу");
   if (v.address.length < 5) issue("address", "Дэлгэрэнгүй хаягаа оруулна уу");
 });
-type FormValues = z.input<typeof schema>;
-type ParsedValues = z.output<typeof schema>;
+type FormValues = z.input<typeof baseSchema>;
+type ParsedValues = z.output<typeof baseSchema>;
 
 const newKey = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -53,7 +62,9 @@ const inputCls =
 export default function CheckoutPage() {
   const router = useRouter();
   const { cartItems, hydrated, calculateTotal, clearCart, removeProducts, syncCart } = useCart();
-  const { user } = useAuth();
+  const { user, loading: authLoading, signUpOrIn, signOut } = useAuth();
+  const needsAccount = !user;
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const leaving = useRef(false);
   // One key per checkout attempt: a double tap or a retry after a timeout returns the same order.
@@ -71,25 +82,31 @@ export default function CheckoutPage() {
 
   // Only changes the text here; the API decides how the order is paid.
   const [payOnline, setPayOnline] = useState(false);
+  const [sendsEmail, setSendsEmail] = useState(false);
   useEffect(() => {
     api.get("/payments/config").then(
-      ({ data }) => setPayOnline(data?.online === true),
+      ({ data }) => {
+        setPayOnline(data?.online === true);
+        setSendsEmail(data?.email === true);
+      },
       () => undefined,
     );
   }, []);
 
   const itemsTotal = Number(calculateTotal());
 
+  const resolver = useMemo(() => zodResolver(makeSchema(needsAccount)), [needsAccount]);
   const {
     register,
     handleSubmit,
     setValue,
     getValues,
+    setError,
     watch,
     formState: { errors },
   } = useForm<FormValues, unknown, ParsedValues>({
-    resolver: zodResolver(schema),
-    defaultValues: { name: "", phone: "", deliveryMethod: "delivery", pickupPoint: "", district: "", address: "", note: "" },
+    resolver,
+    defaultValues: { email: "", password: "", name: "", phone: "", deliveryMethod: "delivery", pickupPoint: "", district: "", address: "", note: "" },
   });
 
   const [deliveryMethod, district] = watch(["deliveryMethod", "district"]);
@@ -107,10 +124,41 @@ export default function CheckoutPage() {
     if (!getValues("address") && u.address && u.address !== "address not added") setValue("address", u.address);
   }, [user, getValues, setValue]);
 
+  // One step for new and returning buyers. Returns false when the order can't go on.
+  const openAccount = async (values: ParsedValues) => {
+    try {
+      await signUpOrIn({
+        email: values.email,
+        password: values.password,
+        name: values.name,
+        phoneNumber: values.phone,
+        address: values.deliveryMethod === "delivery" ? values.address : undefined,
+      });
+      return true;
+    } catch (error) {
+      const status = isAxiosError(error) ? error.response?.status : undefined;
+      if (status === 401) {
+        setError(
+          "password",
+          { message: "Энэ имэйл бүртгэлтэй байна. Нууц үг буруу байна. Мартсан бол өөр имэйлээр бүртгүүлээрэй." },
+          { shouldFocus: true },
+        );
+      } else if (status === 400) {
+        setError("email", { message: "Имэйл хаягаа шалгана уу" }, { shouldFocus: true });
+      } else if (status === 429) {
+        toast.error("Хэт олон оролдлого. Хэдэн минутын дараа дахин оролдоно уу.");
+      } else {
+        toast.error("Бүртгэл үүсгэж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.");
+      }
+      return false;
+    }
+  };
+
   const onSubmit = async (values: ParsedValues) => {
     if (submitting || cartItems.length === 0) return;
     setSubmitting(true);
     try {
+      if (needsAccount && !(await openAccount(values))) return;
       const { data } = await api.post("/orders", {
         idempotencyKey: idempotencyKey.current,
         items: cartItems.map((i) => ({ food: i.id, variant: i.variant, quantity: i.quantity })),
@@ -145,7 +193,10 @@ export default function CheckoutPage() {
     } catch (error) {
       const res = isAxiosError(error) ? error.response : undefined;
       const msg: string | undefined = res?.data?.message;
-      if (res?.status === 409 && Array.isArray(res.data?.missing)) {
+      if (res?.status === 401) {
+        await signOut();
+        toast.error("Нэвтрэх хугацаа дууссан байна. Имэйл, нууц үгээ оруулаад дахин захиална уу.");
+      } else if (res?.status === 409 && Array.isArray(res.data?.missing)) {
         removeProducts(res.data.missing.map(String));
         toast.error("Зарим бүтээгдэхүүн дууссан тул сагснаас хасагдлаа. Шалгаад дахин захиална уу.");
       } else if (res?.status === 409 && msg === "Price changed") {
@@ -195,15 +246,54 @@ export default function CheckoutPage() {
             className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px] lg:items-start"
           >
             <section className="flex flex-col gap-4 rounded-3xl bg-white p-5 sm:p-6">
-              <h2 className="text-lg font-bold">Хүргэлтийн мэдээлэл</h2>
-              {!user && (
-                <p className="-mt-2 text-sm text-[#1E2643]/60">
-                  Бүртгэлгүйгээр захиалах боломжтой.{" "}
-                  <Link href="/signin" className="font-semibold text-[#0066CC] hover:underline">
-                    Нэвтрэх
-                  </Link>
+              {authLoading ? null : needsAccount ? (
+                <div className="flex flex-col gap-4 border-b border-[#1E2643]/10 pb-5">
+                  <div>
+                    <h2 className="text-lg font-bold">Бүртгэл</h2>
+                    <p className="mt-1 text-sm text-[#1E2643]/70">
+                      Имэйл, нууц үгээ оруулахад бүртгэл шууд үүснэ. Өмнө нь бүртгүүлсэн бол тэр нууц үгээ оруулна уу.
+                    </p>
+                  </div>
+                  <Field
+                    label="Имэйл"
+                    hint={sendsEmail ? "Захиалгын баталгааг энэ хаяг руу илгээнэ" : undefined}
+                    error={errors.email?.message}
+                  >
+                    <input
+                      {...register("email")}
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      className={inputCls}
+                    />
+                  </Field>
+                  <Field label="Нууц үг" hint="8-аас доошгүй тэмдэгт" error={errors.password?.message}>
+                    <span className="relative block">
+                      <input
+                        {...register("password")}
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        maxLength={64}
+                        className={`${inputCls} pr-12`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? "Нууц үг нуух" : "Нууц үг харах"}
+                        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#1E2643]/60"
+                      >
+                        {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                      </button>
+                    </span>
+                  </Field>
+                </div>
+              ) : (
+                <p className="text-sm break-words text-[#1E2643]/70">
+                  Бүртгэл: <span className="font-semibold text-[#1E2643]">{user?.email}</span>
                 </p>
               )}
+              <h2 className="text-lg font-bold">Хүргэлтийн мэдээлэл</h2>
 
               <Field label="Нэр" error={errors.name?.message}>
                 <input {...register("name")} autoComplete="name" className={inputCls} />
@@ -320,7 +410,7 @@ export default function CheckoutPage() {
               </div>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || authLoading}
                 className="h-12 w-full rounded-full bg-[#1E2643] text-base font-semibold text-white transition hover:bg-black disabled:opacity-60"
               >
                 {submitting ? "Илгээж байна..." : `${payOnline ? "Захиалаад төлөх" : "Захиалга баталгаажуулах"} · ${fmt(total)}`}
@@ -348,12 +438,16 @@ function Choice({ label, detail, children }: { label: string; detail?: string; c
   );
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-sm font-semibold">{label}</span>
       {children}
-      {error && <span className="text-sm text-red-600">{error}</span>}
+      {error ? (
+        <span role="alert" className="text-sm text-red-600">{error}</span>
+      ) : (
+        hint && <span className="text-sm text-[#1E2643]/60">{hint}</span>
+      )}
     </label>
   );
 }

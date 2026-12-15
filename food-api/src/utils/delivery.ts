@@ -2,7 +2,7 @@
 export const DELIVERY_FEE = 9000;
 
 // Outside Ulaanbaatar the fee is agreed with the customer, so none is added automatically.
-const COUNTRYSIDE = "Орон нутаг";
+export const COUNTRYSIDE = "Орон нутаг";
 
 export const PICKUP_POINTS: Record<string, string> = {
   yarmag: "Яармаг, Ханбогд хотхон 402 байр",

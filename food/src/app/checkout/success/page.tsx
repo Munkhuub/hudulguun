@@ -21,7 +21,13 @@ type LastOrder = {
 };
 
 // What the API knows about the order behind the buyer's link.
-type PaymentView = LastOrder & { status: string; paid: boolean; canPay: boolean };
+type PaymentView = LastOrder & {
+  status: string;
+  paid: boolean;
+  canPay: boolean;
+  countryside?: boolean;
+  emailed?: boolean;
+};
 
 const POLL_MS = 4000;
 const POLL_FOR_MS = 15 * 60 * 1000;
@@ -114,7 +120,7 @@ function SuccessContent() {
   const orderNumber = order?.orderNumber || params.get("n") || "";
   const canceled = payment?.status === "Canceled";
   const title = payment?.paid
-    ? "Төлбөр төлөгдлөө!"
+    ? "Төлбөр амжилттай төлөгдлөө"
     : canceled
       ? "Захиалга цуцлагдсан"
       : waiting
@@ -155,9 +161,20 @@ function SuccessContent() {
         )}
 
         {payment?.paid ? (
-          <p className="mt-6 rounded-2xl bg-[#F6F6F6] p-4 text-sm text-[#1E2643]/80">
-            Баярлалаа! Таны захиалга баталгаажлаа. Бид хүргэлтийн талаар тантай холбогдоно.
-          </p>
+          <div className="mt-6 flex flex-col gap-2 rounded-2xl bg-[#F6F6F6] p-4 text-[#1E2643]/80">
+            <p className="font-semibold text-[#1E2643]">Захиалга амжилттай боллоо. Баярлалаа!</p>
+            <p>
+              {order?.deliveryMethod === "pickup"
+                ? "Захиалга бэлэн болмогц бид тантай утсаар холбогдоно."
+                : payment.countryside
+                  ? "Орон нутгийн хүргэлтийн хугацаа, төлбөрийн талаар бид тантай утсаар холбогдоно."
+                  : "Хүргэлт 24–48 цагийн дотор таны хаягаар очно."}
+            </p>
+            {order?.deliveryMethod !== "pickup" && order?.shippingAddress && (
+              <p className="text-sm break-words">{order.shippingAddress}</p>
+            )}
+            {payment.emailed && <p className="text-sm">Захиалгын мэдээллийг имэйлээр тань илгээлээ.</p>}
+          </div>
         ) : waiting ? (
           <div className="mt-6">
             <button

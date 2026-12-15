@@ -2,6 +2,7 @@ import { isValidObjectId } from "mongoose";
 import { randomBytes, randomInt } from "crypto";
 import { orderModel } from "../../models/food-order.model";
 import { foodModel } from "../../models/food.model";
+import { userModel } from "../../models/user.model";
 import { effectivePrice } from "../../utils/price";
 import { wireEnabled } from "../../utils/wire";
 import { deliveryFee as getDeliveryFee, PICKUP_POINTS } from "../../utils/delivery";
@@ -31,8 +32,8 @@ const publicOrder = (o: any) => ({
   payOnline: o.paymentMethod === "online" && wireEnabled(),
 });
 
-// Guests and logged-in users can order. The client only sends WHAT it wants and who it is;
-// prices and totals are computed here.
+// Only logged-in users can order (checkout creates the account in the same step). The client only
+// sends WHAT it wants and where; prices, totals and the buyer's email are taken from the database.
 export const createOrderController = async (req, res) => {
   const body = req.body ?? {};
   const items = body.items ?? body.foodOrderItems;
@@ -77,6 +78,9 @@ export const createOrderController = async (req, res) => {
   }
 
   try {
+    const account = await userModel.findById(req.userId).select("email");
+    if (!account) return res.status(401).json({ message: "Account not found" });
+
     // Same idempotency key → same order (double tap, retry after a timeout, …).
     if (idempotencyKey) {
       const existing = await orderModel.findOne({ idempotencyKey });
@@ -116,7 +120,8 @@ export const createOrderController = async (req, res) => {
 
     const now = new Date();
     const doc = {
-      user: req.userId || undefined,
+      user: account._id,
+      email: account.email,
       idempotencyKey: idempotencyKey || undefined,
       customerName,
       phone,

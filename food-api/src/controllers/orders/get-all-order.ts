@@ -1,9 +1,11 @@
 import { orderModel } from "../../models/food-order.model";
+import { retryConfirmations } from "../../utils/order-mail";
 import { syncRecentPayments } from "../../utils/order-payment";
 
 export const getAllOrder = async (req, res) => {
   try {
     await syncRecentPayments().catch((e) => console.error("Payment sync failed:", e?.message ?? e));
+    await retryConfirmations().catch((e) => console.error("Order email retry failed:", e?.message ?? e));
     const order = await orderModel
       .find({})
       .populate("foodOrderItems.food")

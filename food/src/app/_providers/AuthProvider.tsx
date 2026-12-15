@@ -33,6 +33,14 @@ type AuthContextType = {
     email: string;
     password: string;
   }) => Promise<void>;
+  /** Checkout: creates the account, or signs in when the email already has one. Throws without a toast. */
+  signUpOrIn: (account: {
+    email: string;
+    password: string;
+    name?: string;
+    phoneNumber?: string;
+    address?: string;
+  }) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -94,6 +102,22 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     }
   };
 
+  const signUpOrIn: AuthContextType["signUpOrIn"] = async (account) => {
+    const { data } = await api.post("/auth/signup", account).catch((error) => {
+      const exists = isAxiosError(error) && error.response?.data?.message === "User already exists";
+      if (!exists) throw error;
+      return api.post("/auth/signin", { email: account.email, password: account.password });
+    });
+    const token = `Bearer ${data.token}`;
+    try {
+      localStorage.setItem("token", token);
+    } catch {
+      // storage blocked: signed in until the page is closed
+    }
+    setAuthToken(token);
+    setUser(data.user);
+  };
+
   const signOut = async () => {
     localStorage.removeItem("token");
     setAuthToken(null);
@@ -140,6 +164,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     loading,
     signIn,
     signUp,
+    signUpOrIn,
     signOut,
   };
 

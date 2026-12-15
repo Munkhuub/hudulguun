@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { orderModel } from "../../models/food-order.model";
+import { COUNTRYSIDE } from "../../utils/delivery";
+import { mailEnabled } from "../../utils/mail";
 import { startPayment, syncPayment } from "../../utils/order-payment";
 import { wireEnabled } from "../../utils/wire";
 
@@ -17,6 +19,8 @@ const view = (o: any) => ({
   deliveryFee: o.deliveryFee,
   deliveryMethod: o.deliveryMethod,
   shippingAddress: o.deliveryMethod === "pickup" ? o.shippingAddress : undefined,
+  countryside: o.district === COUNTRYSIDE,
+  emailed: !!o.confirmationSentAt,
   status: o.status,
   paid: !!o.paidAt || ["Paid", "Shipped", "Delivered"].includes(o.status),
   canPay: wireEnabled() && o.status === "Pending" && !o.paidAt,
@@ -24,7 +28,7 @@ const view = (o: any) => ({
 
 export const getPaymentConfig = (_req, res) => {
   res.set("Cache-Control", "no-store");
-  res.json({ online: wireEnabled() });
+  res.json({ online: wireEnabled(), email: mailEnabled() });
 };
 
 export const getPaymentStatus = async (req, res) => {

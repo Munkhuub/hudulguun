@@ -1,4 +1,6 @@
 import { orderModel } from "../models/food-order.model";
+import { sendOrderConfirmation } from "./order-mail";
+import { orderPageUrl } from "./site-url";
 import {
   cancelPaymentIntent,
   createCheckoutSession,
@@ -8,8 +10,6 @@ import {
   WireError,
   type PaymentIntent,
 } from "./wire";
-
-const siteUrl = () => (process.env.SITE_URL || "https://www.hudulguun.com").replace(/\/+$/, "");
 
 /**
  * Applies what Wire says about a payment to the order. Wire is always asked directly, so neither the
@@ -29,6 +29,7 @@ const applyIntent = async (order: any, intent: PaymentIntent) => {
   // paidAt is recorded even if an admin has already moved the order on; the status only goes Pending → Paid.
   await orderModel.updateOne({ _id: order._id, paidAt: null }, { paidAt: now, updatedAt: now });
   await orderModel.updateOne({ _id: order._id, status: "Pending" }, { status: "Paid" });
+  await sendOrderConfirmation(order._id);
   return (await orderModel.findById(order._id)) ?? order;
 };
 
@@ -69,7 +70,7 @@ export const startPayment = async (order: any): Promise<{ order: any; url: strin
 };
 
 const openCheckout = async (order: any, intentId: string) => {
-  const back = `${siteUrl()}/checkout/success?n=${encodeURIComponent(order.orderNumber)}&t=${order.payToken}`;
+  const back = orderPageUrl(order);
   const session = await createCheckoutSession({ payment_intent: intentId, success_url: back, cancel_url: back });
   if (!/^https?:\/\//.test(session.url ?? "")) throw new WireError("invalid_checkout_url", 502);
   await orderModel.updateOne({ _id: order._id, paymentIntentId: intentId }, { checkoutUrl: session.url });
