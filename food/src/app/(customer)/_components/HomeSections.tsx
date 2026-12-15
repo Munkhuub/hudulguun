@@ -54,7 +54,7 @@ export const Story = () => {
   return (
     <section className="bg-white">
       <div className={`${container} flex flex-col gap-20 py-20 sm:gap-28 sm:py-28`}>
-        <StoryBlock title={story.title1} image="/images/mat-pastel.png" imageAlt="Бүдэг өнгийн мэдрэхүйн матт">
+        <StoryBlock title={story.title1} image={story.image1} imageAlt={story.imageAlt1}>
           {paragraphs(story.text1).map((p, i) => (
             <p key={i} className={i ? "mt-4" : undefined}>
               {p}
@@ -63,7 +63,7 @@ export const Story = () => {
           {story.points1.length > 0 && <CheckList items={story.points1} />}
         </StoryBlock>
 
-        <StoryBlock title={story.title2} image="/images/mat-bright.png" imageAlt="Тод өнгийн мэдрэхүйн матт" reverse>
+        <StoryBlock title={story.title2} image={story.image2} imageAlt={story.imageAlt2} reverse>
           {paragraphs(story.text2).map((p, i) => (
             <p key={i} className={i ? "mt-4" : undefined}>
               {p}

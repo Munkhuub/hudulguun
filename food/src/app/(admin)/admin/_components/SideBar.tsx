@@ -96,7 +96,7 @@ export const SideBar = () => {
             <div className="flex gap-3 lg:gap-[10px] items-center p-2 lg:p-0 rounded-lg lg:rounded-none hover:bg-gray-50 lg:hover:bg-transparent transition-colors">
               <TypeIcon className="size-5 sm:size-[22px] lg:size-[22px]" />
               <p className="text-sm sm:text-base lg:text-base whitespace-nowrap">
-                Сайтын текст
+                Текст, зураг
               </p>
             </div>
           </Link>

@@ -7,6 +7,7 @@ import { AuthProvider } from "./_providers/AuthProvider";
 import { SITE_URL } from "@/lib/brand";
 import { SiteContentProvider } from "@/components/SiteContentProvider";
 import { getSiteContent } from "@/lib/get-site-content";
+import { ogImageUrl } from "@/lib/og-image";
 
 const nunito = Nunito({
   variable: "--font-nunito",
@@ -22,11 +23,12 @@ const montserrat = Montserrat({
   display: "swap",
 });
 
-// Title and description are edited in /admin/content ("Хайлт, Facebook-т харагдах").
+// Title, description and share image are edited in /admin/content ("Хайлт, Facebook-т харагдах").
 export async function generateMetadata(): Promise<Metadata> {
   const { seo, hero } = await getSiteContent();
   const TITLE = seo.title;
   const DESCRIPTION = seo.description;
+  const IMAGE = ogImageUrl(seo.image);
   return {
   metadataBase: new URL(SITE_URL),
   title: { default: TITLE, template: "%s — Hudul Guun" },
@@ -40,9 +42,9 @@ export async function generateMetadata(): Promise<Metadata> {
     siteName: "Hudul Guun",
     title: TITLE,
     description: DESCRIPTION,
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: `${hero.title} — Hudul Guun мэдрэхүйн матт` }],
+    images: [{ url: IMAGE, width: 1200, height: 630, alt: `${hero.title} — Hudul Guun мэдрэхүйн матт` }],
   },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og.jpg"] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [IMAGE] },
   };
 }
 

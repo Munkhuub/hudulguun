@@ -7,8 +7,8 @@ import { container, sectionTitle } from "./HomeSections";
 import { useSiteContent } from "@/components/SiteContentProvider";
 import { IDEAS, type Age, type Idea } from "@/content/play-ideas";
 
-// Play ideas for the sensory mat, stepping stones and balance path. Texts are edited in
-// /admin/content; photos and age filters come from content/play-ideas.ts (same order).
+// Play ideas for the sensory mat, stepping stones and balance path. Texts and photos are edited in
+// /admin/content; age filters come from content/play-ideas.ts (same order).
 // The first 8 show at once, the rest under "Бүгдийг харах".
 // On phones each idea is a compact button (photo, name, age) that opens the full card in place.
 
@@ -95,7 +95,7 @@ export const PlayIdeas = () => {
       age: t.age,
       skills: t.skills,
       product: t.product,
-      image: base.image ? { src: base.image.src, alt: t.imageAlt || base.image.alt } : undefined,
+      image: t.image ? { src: t.image, alt: t.imageAlt || t.title } : undefined,
     };
   });
   const [age, setAge] = useState<Age | "all">("all");

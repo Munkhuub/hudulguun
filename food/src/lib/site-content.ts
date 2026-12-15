@@ -1,4 +1,4 @@
-// Every storefront text an admin can change in /admin/content. The values here are the defaults;
+// Every storefront text and photo an admin can change in /admin/content. The values here are the defaults;
 // edited sections are stored by the API (/api/content) and merged on top with `mergeContent`.
 import { ABOUT_BODY, ABOUT_SOURCES } from "@/content/about-article";
 import { IDEAS } from "@/content/play-ideas";
@@ -10,9 +10,19 @@ export type Field =
   | {
       key: string;
       label: string;
+      type: "image";
+      help: string;
+      /** Tailwind classes of the editor preview: the shape (and backdrop) the photo has on the site. */
+      preview: string;
+      /** Show the whole picture instead of cropping it to the shape (logos). */
+      contain?: boolean;
+    }
+  | {
+      key: string;
+      label: string;
       type: "items";
       fields: Field[];
-      /** Fixed list: items can be edited but not added or removed (photos are tied to them). */
+      /** Fixed list: items can be edited but not added or removed (age filters and icons are tied to them). */
       fixed?: boolean;
       /** Field shown as each item's heading in the editor. */
       itemTitle?: string;
@@ -31,6 +41,12 @@ export const DEFAULT_CONTENT = {
     title: "Hudul Guun — Хүүхдийн хөгжлийг дэмжих тоглоом, хэрэгсэл",
     description:
       "Хүүхдийн мэдрэхүй, тэнцвэр, булчингийн хөгжлийг тоглоомоор дэмжих хэрэгслүүд. EN71, GB 6675 стандарттай. Улаанбаатарт хүргэлттэй.",
+    image: "/og.jpg",
+  },
+  images: {
+    logo: "/images/logo.png",
+    logoWhite: "/images/logo-white.png",
+    auth: "/images/mat-bright.png",
   },
   nav: {
     about: "Бидний тухай",
@@ -47,6 +63,8 @@ export const DEFAULT_CONTENT = {
     text: "Мэдрэхүй, тэнцвэр, булчингийн хөгжлийг тоглоомоор дэмжих хэрэгслүүд. Улаанбаатар даяар хүргэлттэй.",
     button: "Бүтээгдэхүүн үзэх",
     trust: "EN71 · GB 6675 стандарт · Springbuds-ийн албан ёсны борлуулагч · Messenger-ээр зөвлөгөө",
+    image: "/images/mat-bright.png",
+    imageAlt: "Тод өнгийн 6 ширхэг мэдрэхүйн матт",
   },
   products: {
     title: "Бүтээгдэхүүн",
@@ -56,10 +74,14 @@ export const DEFAULT_CONTENT = {
     title1: "Хүүхэд хөлөөрөө мэдэрч сурна",
     text1: "Хүүхдийн мэдрэхүй, тэнцвэр, хөдөлгөөнийг зэрэг хөгжүүлэх тоглоомон орчин юм.",
     points1: ["Зөөлөн, хатууг ялгаж сурна", "Овгор, товгорыг мэдэрнэ", "Биеийн байрлалаа хянаж сурна", "Тэнцвэрээ ажиллуулна"],
+    image1: "/images/mat-pastel.png",
+    imageAlt1: "Бүдэг өнгийн мэдрэхүйн матт",
     title2: "6 төрлийн өөр бүтэцтэй гадаргуу",
     text2:
       "Нэг хэсгээс нөгөөд гишгэх бүрт хүүхэд алхалтаа хянаж, тэнцвэрээ барьж, бүх биеэ зэрэг ажиллуулна.\n\nМэдрэхүй, булчин, хөдөлгөөний хөгжил — нэг дор.",
     button2: "Өнгөө сонгох",
+    image2: "/images/mat-bright.png",
+    imageAlt2: "Тод өнгийн мэдрэхүйн матт",
   },
   playIdeas: {
     title: "Гэртээ ингэж тоглодог",
@@ -71,6 +93,7 @@ export const DEFAULT_CONTENT = {
       age: i.age,
       skills: i.skills,
       product: i.product,
+      image: i.image?.src ?? "",
       imageAlt: i.image?.alt ?? "",
     })),
   },
@@ -164,12 +187,28 @@ const t = (key: string, label: string, help?: string): Field => ({ key, label, t
 const ta = (key: string, label: string, help?: string): Field => ({ key, label, type: "textarea", help });
 const md = (key: string, label: string): Field => ({ key, label, type: "markdown", help: MD_HELP });
 const lines = (key: string, label: string): Field => ({ key, label, type: "lines", help: LINES_HELP });
+const img = (key: string, label: string, help: string, preview: string, contain?: boolean): Field => ({
+  key,
+  label,
+  type: "image",
+  help,
+  preview,
+  contain,
+});
+const ALT_LABEL = "Зургийн тайлбар (харааны бэрхшээлтэй хүмүүст)";
 
 export const SECTIONS: SectionDef[] = [
   {
     id: "hero",
     title: "Нүүр хэсэг (баннер)",
-    fields: [t("title", "Гарчиг"), ta("text", "Тайлбар"), t("button", "Товчны текст"), t("trust", "Доод мөр (стандарт, итгэл)")],
+    fields: [
+      t("title", "Гарчиг"),
+      ta("text", "Тайлбар"),
+      t("button", "Товчны текст"),
+      t("trust", "Доод мөр (стандарт, итгэл)"),
+      img("image", "Зураг", "«Баннер» хэсэгт идэвхтэй баннер байхгүй үед л харагдана. 1200×1000 орчим.", "aspect-[25/21] max-w-sm bg-[#F4F3F1]", true),
+      t("imageAlt", ALT_LABEL),
+    ],
   },
   { id: "products", title: "Бүтээгдэхүүн хэсэг", fields: [t("title", "Гарчиг"), ta("lead", "Тайлбар")] },
   {
@@ -207,15 +246,19 @@ export const SECTIONS: SectionDef[] = [
       t("title1", "1-р хэсгийн гарчиг"),
       ta("text1", "1-р хэсгийн текст"),
       lines("points1", "1-р хэсгийн жагсаалт"),
+      img("image1", "1-р хэсгийн зураг", "Дөрвөлжин, 1000×1000-аас багагүй. Өөр харьцаатай бол захаас нь тайрагдана.", "aspect-square max-w-xs"),
+      t("imageAlt1", `1-р хэсэг: ${ALT_LABEL}`),
       t("title2", "2-р хэсгийн гарчиг"),
       ta("text2", "2-р хэсгийн текст", PARAS_HELP),
       t("button2", "Товчны текст"),
+      img("image2", "2-р хэсгийн зураг", "Дөрвөлжин, 1000×1000-аас багагүй. Өөр харьцаатай бол захаас нь тайрагдана.", "aspect-square max-w-xs"),
+      t("imageAlt2", `2-р хэсэг: ${ALT_LABEL}`),
     ],
   },
   {
     id: "playIdeas",
     title: "Гэртээ ингэж тоглодог",
-    help: "Зураг, насны шүүлтүүр нь тоглоом бүрт хэвээр үлдэнэ.",
+    help: "Насны шүүлтүүр нь тоглоом бүрт хэвээр үлдэнэ. Зураггүй тоглоомд ч зураг нэмж болно.",
     fields: [
       t("title", "Гарчиг"),
       ta("lead", "Тайлбар", "{тоо} гэсэн газар тоглох аргын тоо орно."),
@@ -232,7 +275,8 @@ export const SECTIONS: SectionDef[] = [
           t("age", "Нас (картан дээр)"),
           lines("skills", "Чадварууд"),
           t("product", "Хэрэгсэл"),
-          ta("imageAlt", "Зургийн тайлбар (харааны бэрхшээлтэй хүмүүст)"),
+          img("image", "Зураг", "Босоо 4:5, 1000×1250 орчим. Өөр харьцаатай бол захаас нь тайрагдана.", "aspect-[4/5] max-w-[240px]"),
+          ta("imageAlt", ALT_LABEL),
         ],
       },
     ],
@@ -311,10 +355,24 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
+    id: "images",
+    title: "Лого, бусад зураг",
+    help: "Бүтээгдэхүүний зургийг «Бүтээгдэхүүн», нүүрний том зургийг «Баннер» цэснээс солино. Бусад зураг тухайн хэсэг дотроо байгаа.",
+    fields: [
+      img("logo", "Лого (дээд хэсэг)", "Цагаан дэвсгэр дээр харагдана. Тунгалаг дэвсгэртэй PNG, 800 пиксел орчим өргөн.", "h-36 max-w-xs bg-white", true),
+      img("logoWhite", "Цагаан лого (доод хэсэг)", "Хар хөх дэвсгэр дээр харагдана. Тунгалаг дэвсгэртэй PNG.", "h-36 max-w-xs bg-[#1E2643]", true),
+      img("auth", "Нэвтрэх, бүртгүүлэх хуудасны зураг", "Зөвхөн компьютер дээр харагдана. 1000 пикселээс багагүй өргөн.", "aspect-square max-w-xs bg-white", true),
+    ],
+  },
+  {
     id: "seo",
     title: "Хайлт, Facebook-т харагдах",
     help: "Google хайлт болон Facebook-т линк хуваалцахад гарах гарчиг, тайлбар.",
-    fields: [t("title", "Гарчиг"), ta("description", "Тайлбар")],
+    fields: [
+      t("title", "Гарчиг"),
+      ta("description", "Тайлбар"),
+      img("image", "Facebook-т хуваалцахад гарах зураг", "1200×630. Facebook хуучин зургаа хэсэг хугацаанд хадгалж, шинэ нь оройтож харагдаж болно.", "aspect-[1200/630] max-w-md"),
+    ],
   },
 ];
 
@@ -338,6 +396,9 @@ export const mergeFields = (fields: Field[], def: Obj, override: unknown): Obj =
         : o.filter(isObj).map((item) => mergeFields(f.fields, blank(f.fields), item));
     } else if (f.type === "lines") {
       if (Array.isArray(o) && o.every((x) => typeof x === "string")) out[f.key] = o.map((x) => x.trim()).filter(Boolean);
+    } else if (f.type === "image") {
+      // Only uploaded photos count; "" or a saved built-in path means the current built-in photo.
+      if (typeof o === "string" && o.startsWith("https://")) out[f.key] = o;
     } else if (typeof o === "string") {
       out[f.key] = o;
     }

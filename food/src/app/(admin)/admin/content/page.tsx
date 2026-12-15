@@ -7,6 +7,7 @@ import { api } from "@/axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { BannerImageInput } from "../banners/_components/BannerImageInput";
 import { DEFAULT_CONTENT, SECTIONS, mergeFields, type Field, type SectionDef } from "@/lib/site-content";
 
 type Obj = Record<string, unknown>;
@@ -29,7 +30,15 @@ const AutoTextarea = ({ value, onChange, rows, ...rest }: React.ComponentProps<t
   />
 );
 
-const FieldEditor = ({ field, value, onChange, idPrefix }: { field: Field; value: unknown; onChange: (v: unknown) => void; idPrefix: string }) => {
+type EditorProps = {
+  value: unknown;
+  onChange: (v: unknown) => void;
+  /** Built-in value (photos can go back to it one by one). */
+  def: unknown;
+  onUploadingChange: (uploading: boolean) => void;
+};
+
+const FieldEditor = ({ field, value, onChange, def, onUploadingChange, idPrefix }: EditorProps & { field: Field; idPrefix: string }) => {
   const id = `${idPrefix}-${field.key}`;
   const label = (
     <label htmlFor={id} className="text-sm font-medium text-[#18181B]">
@@ -66,21 +75,36 @@ const FieldEditor = ({ field, value, onChange, idPrefix }: { field: Field; value
     );
   }
 
+  if (field.type === "image") {
+    return (
+      <BannerImageInput
+        label={field.label}
+        hint={field.help}
+        value={asText(value)}
+        defaultValue={asText(def)}
+        onChange={onChange}
+        onUploadingChange={onUploadingChange}
+        aspect={field.preview}
+        contain={field.contain}
+      />
+    );
+  }
+
   // items
   if (field.type !== "items") return null;
-  return <ItemsEditor field={field} value={value} onChange={onChange} id={id} help={help} />;
+  return <ItemsEditor field={field} value={value} onChange={onChange} def={def} onUploadingChange={onUploadingChange} id={id} help={help} />;
 };
 
 const ItemsEditor = ({
   field: list,
   value,
   onChange,
+  def,
+  onUploadingChange,
   id,
   help,
-}: {
+}: EditorProps & {
   field: Extract<Field, { type: "items" }>;
-  value: unknown;
-  onChange: (v: unknown) => void;
   id: string;
   help: React.ReactNode;
 }) => {
@@ -136,6 +160,8 @@ const ItemsEditor = ({
                 field={f}
                 idPrefix={`${id}-${i}`}
                 value={item[f.key]}
+                def={list.fixed ? asItems(def)[i]?.[f.key] : undefined}
+                onUploadingChange={onUploadingChange}
                 onChange={(v) => setItem(i, { ...item, [f.key]: v })}
               />
             ))}
@@ -173,6 +199,9 @@ export default function ContentPage() {
   const [active, setActive] = useState<SectionDef["id"]>(SECTIONS[0].id);
   const [draft, setDraft] = useState<Obj | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploads, setUploads] = useState(0); // photos being uploaded right now
+  const uploading = uploads > 0;
+  const trackUpload = useCallback((started: boolean) => setUploads((n) => n + (started ? 1 : -1)), []);
 
   const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0];
   const merged = useMemo(
@@ -189,7 +218,7 @@ export default function ContentPage() {
       setOverrides(data?.content && typeof data.content === "object" ? data.content : {});
     } catch {
       setLoadError(true);
-      toast.error("Текст ачааллаж чадсангүй");
+      toast.error("Агуулга ачааллаж чадсангүй");
     } finally {
       setLoading(false);
     }
@@ -208,13 +237,17 @@ export default function ContentPage() {
 
   const choose = (id: SectionDef["id"]) => {
     if (id === active) return;
+    if (uploading) {
+      toast.info("Зураг хуулж байна. Түр хүлээнэ үү.");
+      return;
+    }
     if (dirty && !window.confirm("Хадгалаагүй өөрчлөлт байна. Орхих уу?")) return;
     setDraft(null);
     setActive(id);
   };
 
   const save = async () => {
-    if (!draft || saving) return;
+    if (!draft || saving || uploading) return;
     setSaving(true);
     try {
       const data = clean(section.fields, draft);
@@ -230,7 +263,7 @@ export default function ContentPage() {
   };
 
   const reset = async () => {
-    if (!window.confirm(`«${section.title}» хэсгийн текстийг анхны байдалд нь буцаах уу?`)) return;
+    if (!window.confirm(`«${section.title}» хэсгийн текст, зургийг анхны байдалд нь буцаах уу?`)) return;
     setSaving(true);
     try {
       await api.delete(`/content/${section.id}`);
@@ -240,7 +273,7 @@ export default function ContentPage() {
         return next;
       });
       setDraft(null);
-      toast.success("Анхны текст рүү буцлаа.");
+      toast.success("Анхны байдалд нь буцаалаа.");
     } catch {
       toast.error("Буцааж чадсангүй.");
     } finally {
@@ -251,9 +284,9 @@ export default function ContentPage() {
   return (
     <div className="flex min-h-screen w-full flex-col gap-6 bg-[#E4E4E7] px-4 pt-16 pb-12 lg:px-10 lg:pt-6">
       <div className="rounded-lg bg-white p-4 sm:p-6">
-        <h1 className="text-xl font-bold">Сайтын текст</h1>
+        <h1 className="text-xl font-bold">Сайтын текст, зураг</h1>
         <p className="mt-1 max-w-2xl text-sm text-[#71717A]">
-          Хэсгээ сонгоод текстээ засаад «Хадгалах» дарна. Өөрчлөлт сайт дээр 1 минутын дотор гарна. «Анхны текст» товч нь
+          Хэсгээ сонгоод текст, зургаа солиод «Хадгалах» дарна. Өөрчлөлт сайт дээр 1 минутын дотор гарна. «Анхны байдал» товч нь
           тухайн хэсгийг анхны байдалд нь буцаана.
         </p>
 
@@ -315,25 +348,27 @@ export default function ContentPage() {
                   field={f}
                   idPrefix={section.id}
                   value={value[f.key]}
+                  def={(DEFAULT_CONTENT[section.id] as unknown as Obj)[f.key]}
+                  onUploadingChange={trackUpload}
                   onChange={(v) => setDraft({ ...value, [f.key]: v })}
                 />
               ))}
 
               <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-2 border-t border-[#E4E4E7] bg-white px-4 py-3 sm:-mx-6 sm:px-6">
-                <Button type="submit" disabled={!dirty || saving}>
-                  {saving ? "Хадгалж байна…" : "Хадгалах"}
+                <Button type="submit" disabled={!dirty || saving || uploading}>
+                  {saving ? "Хадгалж байна…" : uploading ? "Зураг хуулж байна…" : "Хадгалах"}
                 </Button>
-                <Button type="button" variant="outline" disabled={!dirty || saving} onClick={() => setDraft(null)}>
+                <Button type="button" variant="outline" disabled={!dirty || saving || uploading} onClick={() => setDraft(null)}>
                   Болих
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
-                  disabled={saving || overrides[section.id] === undefined}
+                  disabled={saving || uploading || overrides[section.id] === undefined}
                   onClick={reset}
                   className="ml-auto"
                 >
-                  <RotateCcw className="size-4" /> Анхны текст
+                  <RotateCcw className="size-4" /> Анхны байдал
                 </Button>
                 {dirty && <span className="w-full text-xs text-[#B45309]">Хадгалаагүй өөрчлөлт байна.</span>}
               </div>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ImagePlus, Loader2, XIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ImagePlus, Loader2, RotateCcw, XIcon } from "lucide-react";
 import { toast } from "sonner";
+import imageLoader from "@/lib/image-loader";
 import { MAX_UPLOAD_MB, uploadImageToCloudinary } from "@/lib/cloudinary";
 
 type Props = {
@@ -13,11 +14,25 @@ type Props = {
   onUploadingChange?: (uploading: boolean) => void;
   aspect: string; // tailwind aspect class for the preview
   required?: boolean;
+  /** Built-in photo to go back to; without one the photo can simply be removed. */
+  defaultValue?: string;
+  /** Show the whole picture instead of cropping it to the preview shape. */
+  contain?: boolean;
 };
 
-export const BannerImageInput = ({ label, hint, value, onChange, onUploadingChange, aspect, required }: Props) => {
+export const BannerImageInput = ({ label, hint, value, onChange, onUploadingChange, aspect, required, defaultValue = "", contain }: Props) => {
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // The form may be edited while the file uploads: hand the URL to the current onChange, not the
+  // one from when the file was picked, and to nobody if this field is gone.
+  const latestOnChange = useRef<Props["onChange"] | null>(onChange);
+  useEffect(() => {
+    latestOnChange.current = onChange;
+  }, [onChange]);
+  useEffect(() => () => {
+    latestOnChange.current = null;
+  }, []);
 
   const setBusy = (b: boolean) => {
     setUploading(b);
@@ -31,7 +46,8 @@ export const BannerImageInput = ({ label, hint, value, onChange, onUploadingChan
 
     setBusy(true);
     try {
-      onChange(await uploadImageToCloudinary(file));
+      const url = await uploadImageToCloudinary(file);
+      latestOnChange.current?.(url);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
       toast.error(
@@ -53,10 +69,10 @@ export const BannerImageInput = ({ label, hint, value, onChange, onUploadingChan
       </p>
       <p className="mb-2 text-xs text-[#71717A]">{hint}</p>
 
-      <div className={`relative w-full overflow-hidden rounded-lg border border-dashed border-[#D4D4D8] bg-[#F4F4F5] ${aspect}`}>
+      <div className={`relative w-full overflow-hidden rounded-lg border border-dashed border-[#D4D4D8] ${/\bbg-/.test(aspect) ? "" : "bg-[#F4F4F5]"} ${aspect}`}>
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary uploaded URL
-          <img src={value} alt={label} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={imageLoader({ src: value, width: 1080 })} alt={label} className={`absolute inset-0 h-full w-full ${contain ? "object-contain p-3" : "object-cover"}`} />
         ) : (
           <button
             type="button"
@@ -78,14 +94,15 @@ export const BannerImageInput = ({ label, hint, value, onChange, onUploadingChan
             >
               Солих
             </button>
-            {!required && (
+            {!required && value !== defaultValue && (
               <button
                 type="button"
-                onClick={() => onChange("")}
-                aria-label="Зураг устгах"
+                onClick={() => onChange(defaultValue)}
+                aria-label={defaultValue ? "Анхны зураг руу буцаах" : "Зураг устгах"}
+                title={defaultValue ? "Анхны зураг руу буцаах" : "Зураг устгах"}
                 className="flex size-8 items-center justify-center rounded-full bg-white shadow hover:bg-gray-100"
               >
-                <XIcon className="size-4" />
+                {defaultValue ? <RotateCcw className="size-4" /> : <XIcon className="size-4" />}
               </button>
             )}
           </div>

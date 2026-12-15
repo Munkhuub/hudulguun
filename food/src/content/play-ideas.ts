@@ -1,4 +1,4 @@
-// Default play ideas (text can be changed in /admin/content; photos and age filters stay here).
+// Default play ideas (texts and photos can be changed in /admin/content; age filters stay here).
 
 export type Age = "0-1" | "1-3" | "3+";
 

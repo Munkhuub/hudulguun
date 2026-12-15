@@ -2,6 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
+import { AuthImage } from "@/components/AuthImage";
 import { useContext, useState, useCallback, useEffect } from "react";
 import { StepContext } from "../../StepProvider";
 import { useForm } from "react-hook-form";
@@ -161,12 +162,9 @@ export const Login = () => {
 
       <div className="hidden lg:block lg:w-1/2">
         <div className="h-full w-full flex items-center justify-center p-8">
-          <img
-            className="object-contain w-full h-full max-h-[80vh]"
-            src="/images/mat-bright.png"
-            alt="Тод өнгийн 6 ширхэг мэдрэхүйн матт"
-            loading="lazy"
-          />
+          <div className="relative h-[80vh] w-full">
+            <AuthImage />
+          </div>
         </div>
       </div>
     </div>

@@ -73,18 +73,21 @@ const HeroText = () => {
 
 /**
  * Shown until an admin uploads a banner: headline next to the product photo on the photo's own
- * backdrop colour (#F4F3F1). The photo is a placeholder for a real one of a child on the mat.
+ * backdrop colour (#F4F3F1). The photo can be changed in /admin/content.
  */
-const DefaultHero = () => (
+const DefaultHero = () => {
+  const { hero } = useSiteContent();
+  return (
   <div className="bg-[#F4F3F1]">
     <div className="mx-auto grid max-w-7xl items-center gap-6 px-5 py-10 sm:px-6 md:grid-cols-2 md:gap-10 md:py-14 lg:px-8">
       <HeroText />
       <div className="relative mx-auto aspect-[25/21] w-full max-w-[600px]">
-        <Image src="/images/mat-bright.png" alt={DEFAULT_ALT} fill priority sizes="(min-width: 768px) 600px, 100vw" className="object-contain" />
+        <Image src={hero.image} alt={hero.imageAlt} fill priority sizes="(min-width: 768px) 600px, 100vw" className="object-contain" />
       </div>
     </div>
   </div>
-);
+  );
+};
 
 /** The homepage hero: the active admin banner with the headline below it, or the built-in hero. */
 export const HeroBanner = ({ banner }: { banner: Banner | null }) => (

@@ -2,6 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
+import { AuthImage } from "@/components/AuthImage";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -94,12 +95,8 @@ export const Step1 = ({ handleNext }: Step1Type) => {
           </div>
         </div>
       </form>
-      <div className="hidden h-full lg:block lg:w-[856px]">
-        <img
-          className="h-full w-full object-contain"
-          src="/images/mat-bright.png"
-          alt="Тод өнгийн 6 ширхэг мэдрэхүйн матт"
-        />
+      <div className="relative hidden h-full lg:block lg:w-[856px]">
+        <AuthImage />
       </div>
     </div>
   );
