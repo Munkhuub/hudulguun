@@ -315,7 +315,7 @@ export const SECTIONS: SectionDef[] = [
   {
     id: "about",
     title: "Бидний тухай",
-    fields: [t("title", "Гарчиг"), md("body", "Текст"), t("sourcesTitle", "Эх сурвалжийн гарчиг"), md("sources", "Эх сурвалж")],
+    fields: [t("title", "Гарчиг"), md("body", "Текст"), t("sourcesTitle", "Эх сурвалж нээх товчны текст"), md("sources", "Эх сурвалж")],
   },
   {
     id: "faq",

@@ -16,6 +16,9 @@ const sectionLead = "mx-auto mt-4 max-w-2xl text-center text-base text-[#1E2643]
 // "1–4", "180-аас": keep the parts on one line (word joiner around the dash; editable text, so done at render).
 const noBreakAtDash = (text: string) => text.replace(/(\S)([–-])(?=\S)/g, "$1\u2060$2\u2060");
 
+// The lists draw their own check mark; drop one typed into the text.
+const withoutTick = (text: string) => text.replace(/^[\s✓✔☑✅\uFE0F]+/u, "");
+
 /* ── Editorial: alternating image / text ────────────────────── */
 
 type StoryProps = {
@@ -43,7 +46,7 @@ const CheckList = ({ items }: { items: string[] }) => (
     {items.map((t) => (
       <li key={t} className="flex items-start gap-3 text-[#1E2643]">
         <Check className="mt-1 size-4 shrink-0" strokeWidth={2.5} aria-hidden />
-        <span>{t}</span>
+        <span>{withoutTick(t)}</span>
       </li>
     ))}
   </ul>
@@ -81,6 +84,19 @@ export const Story = () => {
   );
 };
 
+/** Sources stay out of the way until the button is tapped. */
+const Sources = ({ title, text }: { title: string; text: string }) => (
+  <details className="group mx-auto mt-8 max-w-3xl">
+    <summary className="mx-auto flex h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-[#1E2643]/20 px-5 text-sm font-medium text-[#1E2643] transition hover:bg-[#F6F6F6] [&::-webkit-details-marker]:hidden">
+      {title}
+      <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+    </summary>
+    <div className="mt-5 rounded-2xl bg-[#F6F6F6] p-5 sm:p-7">
+      <Markdown text={text} size="sm" />
+    </div>
+  </details>
+);
+
 /* ── About us (founder's own text, edited in /admin/content) ── */
 
 export const FounderStory = () => {
@@ -91,14 +107,7 @@ export const FounderStory = () => {
         <h2 className={sectionTitle}>{about.title}</h2>
         <div className="mx-auto mt-12 max-w-3xl">
           <Markdown text={about.body} size="lg" list="check" />
-          {about.sources.trim() && (
-            <div className="mt-12 border-t border-[#1E2643]/10 pt-6">
-              <h3 className="text-sm font-semibold text-[#1E2643]">{about.sourcesTitle}</h3>
-              <div className="mt-3 text-[#1E2643]/65">
-                <Markdown text={about.sources} size="sm" />
-              </div>
-            </div>
-          )}
+          {about.sources.trim() && <Sources title={about.sourcesTitle.trim() || "Эх сурвалж"} text={about.sources} />}
         </div>
       </div>
     </section>
@@ -145,7 +154,7 @@ const DevelopmentCard = ({ block, Icon }: { block: DevelopmentBlock; Icon: typeo
             {block.points.map((p) => (
               <li key={p} className="flex gap-2.5 text-[#1E2643]">
                 <Check className="mt-1 size-4 shrink-0 text-[#1FBF73]" aria-hidden />
-                <span>{p}</span>
+                <span>{withoutTick(p)}</span>
               </li>
             ))}
           </ul>
@@ -165,18 +174,6 @@ const splitSources = (note: string) => {
     sources: lines.slice(at + 1).map((l) => l.replace(/^\s*[-•]\s+/, "").trim()).filter(Boolean),
   };
 };
-
-const Sources = ({ items }: { items: string[] }) => (
-  <details className="group mx-auto mt-8 max-w-3xl">
-    <summary className="mx-auto flex h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-[#1E2643]/20 px-5 text-sm font-medium text-[#1E2643] transition hover:bg-[#F6F6F6] [&::-webkit-details-marker]:hidden">
-      Эх сурвалж
-      <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
-    </summary>
-    <div className="mt-5 rounded-2xl bg-[#F6F6F6] p-5 sm:p-7">
-      <Markdown text={items.map((s) => `- ${s}`).join("\n")} size="sm" />
-    </div>
-  </details>
-);
 
 /** What motor development is, why it matters, why make room for it at home. */
 export const Development = () => {
@@ -200,7 +197,7 @@ export const Development = () => {
             <span>{noBreakAtDash(note.text)}</span>
           </p>
         )}
-        {note.sources.length > 0 && <Sources items={note.sources} />}
+        {note.sources.length > 0 && <Sources title="Эх сурвалж" text={note.sources.map((s) => `- ${s}`).join("\n")} />}
 
         {development.button && (
           <div className="mt-10 text-center">
