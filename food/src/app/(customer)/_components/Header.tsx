@@ -16,6 +16,7 @@ const navItems = (nav: SiteContent["nav"]) => [
   { href: "/#story", label: nav.about },
   { href: "/#products", label: nav.shop },
   { href: "/#play-ideas", label: nav.play },
+  { href: "/#development", label: nav.development },
   { href: "/#safety", label: nav.safety },
   { href: "/#faq", label: nav.faq },
 ];
@@ -59,7 +60,7 @@ export const Header = () => {
               <button
                 type="button"
                 aria-label="Цэс нээх"
-                className="-ml-2 flex size-11 items-center justify-center rounded-full hover:bg-[#1E2643]/5 lg:hidden"
+                className="-ml-2 flex size-11 items-center justify-center rounded-full hover:bg-[#1E2643]/5 xl:hidden"
               >
                 <Menu className="size-[22px]" strokeWidth={1.75} />
               </button>
@@ -108,7 +109,7 @@ export const Header = () => {
 
           <Logo />
 
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 lg:flex xl:gap-9" aria-label="Үндсэн цэс">
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 xl:flex" aria-label="Үндсэн цэс">
             {NAV.map((n) => (
               <Link
                 key={n.href}

@@ -32,6 +32,7 @@ export const Footer = () => {
             <Link href="/#story" className={linkCls}>{nav.about}</Link>
             <Link href="/#products" className={linkCls}>{nav.products}</Link>
             <Link href="/#play-ideas" className={linkCls}>{nav.play}</Link>
+            <Link href="/#development" className={linkCls}>{nav.development}</Link>
             <Link href="/#safety" className={linkCls}>{nav.safety}</Link>
             <Link href="/#faq" className={linkCls}>{nav.faq}</Link>
           </nav>
