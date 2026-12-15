@@ -72,8 +72,8 @@ const HeroText = () => {
 };
 
 /**
- * Shown until an admin uploads a banner: headline next to the product photo on the photo's own
- * backdrop colour (#F4F3F1). The photo can be changed in /admin/content.
+ * Shown until an admin uploads a banner: headline next to a photo, which can be changed in /admin/content.
+ * The photo is square from md up and slightly wider than tall on phones, cropped around its centre.
  */
 const DefaultHero = () => {
   const { hero } = useSiteContent();
@@ -81,8 +81,8 @@ const DefaultHero = () => {
   <div className="bg-[#F4F3F1]">
     <div className="mx-auto grid max-w-7xl items-center gap-6 px-5 py-10 sm:px-6 md:grid-cols-2 md:gap-10 md:py-14 lg:px-8">
       <HeroText />
-      <div className="relative mx-auto aspect-[25/21] w-full max-w-[600px]">
-        <Image src={hero.image} alt={hero.imageAlt} fill priority sizes="(min-width: 768px) 600px, 100vw" className="object-contain" />
+      <div className="relative mx-auto aspect-[25/21] w-full max-w-[600px] overflow-hidden rounded-2xl md:aspect-square">
+        <Image src={hero.image} alt={hero.imageAlt} fill priority sizes="(min-width: 768px) 600px, 100vw" className="object-cover" />
       </div>
     </div>
   </div>
