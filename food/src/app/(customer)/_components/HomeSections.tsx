@@ -19,6 +19,9 @@ const noBreakAtDash = (text: string) => text.replace(/(\S)([–-])(?=\S)/g, "$1\
 // The lists draw their own check mark; drop one typed into the text.
 const withoutTick = (text: string) => text.replace(/^[\s✓✔☑✅\uFE0F]+/u, "");
 
+// "…хүүхэд:" introduces the lines below it, so it is shown as a small heading without a check mark.
+const isListHeading = (text: string) => /[:：]\s*$/.test(text);
+
 /* ── Editorial: alternating image / text ────────────────────── */
 
 type StoryProps = {
@@ -43,12 +46,18 @@ const StoryBlock = ({ title, image, imageAlt, reverse, children }: StoryProps) =
 
 const CheckList = ({ items }: { items: string[] }) => (
   <ul className="mt-6 flex flex-col gap-3">
-    {items.map((t) => (
-      <li key={t} className="flex items-start gap-3 text-[#1E2643]">
-        <Check className="mt-1 size-4 shrink-0" strokeWidth={2.5} aria-hidden />
-        <span>{withoutTick(t)}</span>
-      </li>
-    ))}
+    {items.map((t) =>
+      isListHeading(t) ? (
+        <li key={t} className="font-semibold text-[#1E2643] not-first:mt-2">
+          {withoutTick(t)}
+        </li>
+      ) : (
+        <li key={t} className="flex items-start gap-3 text-[#1E2643]">
+          <Check className="mt-1 size-4 shrink-0" strokeWidth={2.5} aria-hidden />
+          <span>{withoutTick(t)}</span>
+        </li>
+      )
+    )}
   </ul>
 );
 
@@ -151,12 +160,18 @@ const DevelopmentCard = ({ block, Icon }: { block: DevelopmentBlock; Icon: typeo
         {block.text && <p className="text-[#1E2643]/70 sm:mt-2">{block.text}</p>}
         {block.points.length > 0 && (
           <ul className="mt-4 flex flex-col gap-2.5">
-            {block.points.map((p) => (
-              <li key={p} className="flex gap-2.5 text-[#1E2643]">
-                <Check className="mt-1 size-4 shrink-0 text-[#1FBF73]" aria-hidden />
-                <span>{withoutTick(p)}</span>
-              </li>
-            ))}
+            {block.points.map((p) =>
+              isListHeading(p) ? (
+                <li key={p} className="font-semibold text-[#1E2643] not-first:mt-2">
+                  {withoutTick(p)}
+                </li>
+              ) : (
+                <li key={p} className="flex gap-2.5 text-[#1E2643]">
+                  <Check className="mt-1 size-4 shrink-0 text-[#1FBF73]" aria-hidden />
+                  <span>{withoutTick(p)}</span>
+                </li>
+              )
+            )}
           </ul>
         )}
       </div>

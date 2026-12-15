@@ -34,6 +34,7 @@ export type SectionDef = { id: keyof SiteContent; title: string; help?: string; 
 const MD_HELP =
   "## Том гарчиг · ### Жижиг гарчиг · - жагсаалт · **тод** · *налуу* · > ишлэл · --- зураас. Догол мөрийн хооронд хоосон мөр үлдээнэ. Холбоосыг https://… гэж бичихэд л болно.";
 const LINES_HELP = "Мөр бүрт нэг зүйл.";
+const CHECK_HELP = "Мөр бүрт нэг зүйл. ✓ тэмдэг автоматаар тавигдана; «:»-оор төгссөн мөр ✓-гүй гарчиг болно.";
 const PARAS_HELP = "Догол мөрийн хооронд хоосон мөр үлдээнэ.";
 
 export const DEFAULT_CONTENT = {
@@ -186,7 +187,7 @@ export type SiteContent = typeof DEFAULT_CONTENT;
 const t = (key: string, label: string, help?: string): Field => ({ key, label, type: "text", help });
 const ta = (key: string, label: string, help?: string): Field => ({ key, label, type: "textarea", help });
 const md = (key: string, label: string): Field => ({ key, label, type: "markdown", help: MD_HELP });
-const lines = (key: string, label: string): Field => ({ key, label, type: "lines", help: LINES_HELP });
+const lines = (key: string, label: string, help = LINES_HELP): Field => ({ key, label, type: "lines", help });
 const img = (key: string, label: string, help: string, preview: string, contain?: boolean): Field => ({
   key,
   label,
@@ -245,7 +246,7 @@ export const SECTIONS: SectionDef[] = [
     fields: [
       t("title1", "1-р хэсгийн гарчиг"),
       ta("text1", "1-р хэсгийн текст"),
-      lines("points1", "1-р хэсгийн жагсаалт"),
+      lines("points1", "1-р хэсгийн жагсаалт", CHECK_HELP),
       img("image1", "1-р хэсгийн зураг", "Дөрвөлжин, 1000×1000-аас багагүй. Өөр харьцаатай бол захаас нь тайрагдана.", "aspect-square max-w-xs"),
       t("imageAlt1", `1-р хэсэг: ${ALT_LABEL}`),
       t("title2", "2-р хэсгийн гарчиг"),
@@ -293,7 +294,7 @@ export const SECTIONS: SectionDef[] = [
         type: "items",
         fixed: true,
         itemTitle: "title",
-        fields: [t("title", "Асуулт"), ta("text", "Тайлбар"), lines("points", "Гол санаанууд")],
+        fields: [t("title", "Асуулт"), ta("text", "Тайлбар"), lines("points", "Гол санаанууд", CHECK_HELP)],
       },
       ta("note", "Доод тайлбар, эх сурвалж (хоосон байж болно)", "«Эх сурвалж» гэж тусдаа мөрөнд бичвэл түүнээс доошхи мөрүүд «Эх сурвалж» товчны ард нуугдана. Мөр бүрт нэг эх сурвалж."),
       t("button", "Товчны текст"),
