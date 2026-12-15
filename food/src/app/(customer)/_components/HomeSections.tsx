@@ -155,9 +155,33 @@ const DevelopmentCard = ({ block, Icon }: { block: DevelopmentBlock; Icon: typeo
   );
 };
 
+/** A line saying only "Эх сурвалж" splits the note: text above it shows, the sources below it go behind a button. */
+const splitSources = (note: string) => {
+  const lines = note.split(/\r?\n/);
+  const at = lines.findIndex((l) => /^\s*эх сурвалж(ууд)?\s*:?\s*$/i.test(l));
+  if (at === -1) return { text: note.trim(), sources: [] };
+  return {
+    text: lines.slice(0, at).join("\n").trim(),
+    sources: lines.slice(at + 1).map((l) => l.replace(/^\s*[-•]\s+/, "").trim()).filter(Boolean),
+  };
+};
+
+const Sources = ({ items }: { items: string[] }) => (
+  <details className="group mx-auto mt-8 max-w-3xl">
+    <summary className="mx-auto flex h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-[#1E2643]/20 px-5 text-sm font-medium text-[#1E2643] transition hover:bg-[#F6F6F6] [&::-webkit-details-marker]:hidden">
+      Эх сурвалж
+      <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+    </summary>
+    <div className="mt-5 rounded-2xl bg-[#F6F6F6] p-5 sm:p-7">
+      <Markdown text={items.map((s) => `- ${s}`).join("\n")} size="sm" />
+    </div>
+  </details>
+);
+
 /** What motor development is, why it matters, why make room for it at home. */
 export const Development = () => {
   const { development } = useSiteContent();
+  const note = splitSources(development.note);
   return (
     <section id="development" className="scroll-mt-24 bg-white">
       <div className={`${container} py-20 sm:py-28`}>
@@ -170,12 +194,13 @@ export const Development = () => {
           ))}
         </ol>
 
-        {development.note && (
+        {note.text && (
           <p className="mx-auto mt-8 flex max-w-3xl items-start justify-center gap-2 text-center text-sm text-[#1E2643]/60">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>{noBreakAtDash(development.note)}</span>
+            <span>{noBreakAtDash(note.text)}</span>
           </p>
         )}
+        {note.sources.length > 0 && <Sources items={note.sources} />}
 
         {development.button && (
           <div className="mt-10 text-center">
