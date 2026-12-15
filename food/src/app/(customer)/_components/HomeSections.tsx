@@ -1,10 +1,11 @@
+import { useId, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, Check, FileCheck, Footprints, HeartHandshake, HeartPulse, Home, Info, Plus, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, FileCheck, Footprints, HeartHandshake, HeartPulse, Home, Info, Plus, ShieldCheck } from "lucide-react";
 import { MESSENGER_URL } from "@/lib/brand";
 import { Markdown } from "@/components/Markdown";
 import { useSiteContent } from "@/components/SiteContentProvider";
-import { paragraphs } from "@/lib/site-content";
+import { paragraphs, type SiteContent } from "@/lib/site-content";
 
 // Clean, Stapelstein-like rhythm: white / light-grey sections, centred medium-weight headings.
 export const container = "mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8";
@@ -106,6 +107,54 @@ export const FounderStory = () => {
 
 const DEVELOPMENT_ICONS = [Footprints, HeartPulse, Home];
 
+type DevelopmentBlock = SiteContent["development"]["blocks"][number];
+
+/** On phones a compact button (icon, question) that opens the answer in place; from sm up always open. */
+const DevelopmentCard = ({ block, Icon }: { block: DevelopmentBlock; Icon: typeof Footprints }) => {
+  const [open, setOpen] = useState(false);
+  const answerId = useId();
+  return (
+    <li className="flex flex-col rounded-2xl bg-[#F6F6F6] sm:p-7">
+      <h3 className="sm:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls={answerId}
+          className="flex min-h-[76px] w-full items-center gap-3 p-4 text-left"
+        >
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-[#1E2643]" aria-hidden>
+            <Icon className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1 text-base leading-snug font-semibold text-[#1E2643]">{block.title}</span>
+          <ChevronDown
+            aria-hidden
+            className={`size-5 shrink-0 text-[#1E2643]/60 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+      </h3>
+
+      <div id={answerId} className={`${open ? "block" : "hidden"} px-5 pb-6 sm:block sm:p-0`}>
+        <span className="hidden size-11 items-center justify-center rounded-full bg-white text-[#1E2643] sm:flex" aria-hidden>
+          <Icon className="size-5" />
+        </span>
+        <h3 className="mt-4 hidden text-xl leading-snug font-semibold text-[#1E2643] sm:block">{block.title}</h3>
+        {block.text && <p className="text-[#1E2643]/70 sm:mt-2">{block.text}</p>}
+        {block.points.length > 0 && (
+          <ul className="mt-4 flex flex-col gap-2.5">
+            {block.points.map((p) => (
+              <li key={p} className="flex gap-2.5 text-[#1E2643]">
+                <Check className="mt-1 size-4 shrink-0 text-[#1FBF73]" aria-hidden />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </li>
+  );
+};
+
 /** What motor development is, why it matters, why make room for it at home. */
 export const Development = () => {
   const { development } = useSiteContent();
@@ -115,29 +164,10 @@ export const Development = () => {
         <h2 className={sectionTitle}>{development.title}</h2>
         {development.lead && <p className={sectionLead}>{development.lead}</p>}
 
-        <ol className="mx-auto mt-12 grid max-w-6xl gap-4 lg:grid-cols-3 lg:gap-5">
-          {development.blocks.map((b, i) => {
-            const Icon = DEVELOPMENT_ICONS[i % DEVELOPMENT_ICONS.length];
-            return (
-              <li key={i} className="flex flex-col rounded-2xl bg-[#F6F6F6] p-6 sm:p-7">
-                <span className="flex size-11 items-center justify-center rounded-full bg-white text-[#1E2643]" aria-hidden>
-                  <Icon className="size-5" />
-                </span>
-                <h3 className="mt-4 text-xl leading-snug font-semibold text-[#1E2643]">{b.title}</h3>
-                {b.text && <p className="mt-2 text-[#1E2643]/70">{b.text}</p>}
-                {b.points.length > 0 && (
-                  <ul className="mt-4 flex flex-col gap-2.5">
-                    {b.points.map((p) => (
-                      <li key={p} className="flex gap-2.5 text-[#1E2643]">
-                        <Check className="mt-1 size-4 shrink-0 text-[#1FBF73]" aria-hidden />
-                        <span>{p}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
+        <ol className="mx-auto mt-8 grid max-w-6xl gap-2.5 sm:mt-12 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+          {development.blocks.map((block, i) => (
+            <DevelopmentCard key={i} block={block} Icon={DEVELOPMENT_ICONS[i % DEVELOPMENT_ICONS.length]} />
+          ))}
         </ol>
 
         {development.note && (
