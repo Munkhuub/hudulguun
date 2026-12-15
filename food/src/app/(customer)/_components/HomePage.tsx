@@ -7,9 +7,8 @@ import { Categories, CategoryBar, type CategoryInfo } from "./Categories";
 import { Footer } from "./Footer";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Foods, type FoodsType } from "./Foods";
-import { Faq, FounderStory, HowToUse, PlayWays, Safety, Story } from "./HomeSections";
+import { Development, Faq, FounderStory, Safety, Story } from "./HomeSections";
 import { PlayIdeas } from "./PlayIdeas";
-import type { HomePrice } from "@/lib/price";
 import { api } from "@/axios";
 import { getPhotoAlt } from "@/lib/product-content";
 import {
@@ -22,7 +21,7 @@ export type CategoryType = {
   _id: string;
 };
 
-export function HomePage({ banner, prices }: { banner: Banner | null; prices: HomePrice[] }) {
+export function HomePage({ banner }: { banner: Banner | null }) {
   const [category, setCategory] = useState<CategoryType[]>([]);
   const [products, setProducts] = useState<FoodsType[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
@@ -145,8 +144,7 @@ export function HomePage({ banner, prices }: { banner: Banner | null; prices: Ho
 
         <Story />
         <PlayIdeas />
-        <HowToUse />
-        <PlayWays prices={prices} />
+        <Development />
         <Safety />
         <FounderStory />
         <Faq />

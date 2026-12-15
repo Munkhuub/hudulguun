@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, Check, FileCheck, HeartHandshake, Plus, ShieldCheck } from "lucide-react";
-import { MESSENGER_URL, formatPrice } from "@/lib/brand";
-import type { HomePrice } from "@/lib/price";
+import { BadgeCheck, Check, FileCheck, Footprints, HeartHandshake, HeartPulse, Home, Info, Plus, ShieldCheck } from "lucide-react";
+import { MESSENGER_URL } from "@/lib/brand";
 import { Markdown } from "@/components/Markdown";
 import { useSiteContent } from "@/components/SiteContentProvider";
 import { paragraphs } from "@/lib/site-content";
@@ -102,56 +101,59 @@ export const FounderStory = () => {
   );
 };
 
-/* ── How to use ─────────────────────────────────────────────── */
+const DEVELOPMENT_ICONS = [Footprints, HeartPulse, Home];
 
-export const HowToUse = () => {
-  const { howToUse } = useSiteContent();
+/** What motor development is, why it matters, why make room for it at home. */
+export const Development = () => {
+  const { development } = useSiteContent();
   return (
-    <section className="bg-[#F6F6F6]">
+    <section id="development" className="scroll-mt-24 bg-white">
       <div className={`${container} py-20 sm:py-28`}>
-        <h2 className={sectionTitle}>{howToUse.title}</h2>
-        <ul className="mx-auto mt-12 grid max-w-5xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {howToUse.items.map((u) => (
-            <li key={u} className="rounded-2xl bg-white px-6 py-5 text-base font-medium text-[#1E2643]">
-              {u}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-};
+        <h2 className={sectionTitle}>{development.title}</h2>
+        {development.lead && <p className={sectionLead}>{development.lead}</p>}
 
-/* ── Ways to play: numbered list ────────────────────────────── */
-
-export const PlayWays = ({ prices }: { prices: HomePrice[] }) => {
-  const { playWays } = useSiteContent();
-  return (
-    <section id="play" className="scroll-mt-24 bg-white">
-      <div className={`${container} py-20 sm:py-28`}>
-        <h2 className={sectionTitle}>{playWays.title}</h2>
-        {playWays.lead && <p className={sectionLead}>{playWays.lead}</p>}
-
-        <ol className="mx-auto mt-12 grid max-w-5xl gap-x-16 md:grid-cols-2">
-          {playWays.items.map((w, i) => (
-            <li key={i} className="flex gap-5 border-t border-[#1E2643]/10 py-6">
-              <span className="font-display w-8 shrink-0 text-lg font-medium text-[#1E2643]/40">{i + 1}</span>
-              <div>
-                <h3 className="text-lg font-semibold text-[#1E2643]">{w.title}</h3>
-                <p className="mt-1 text-[#1E2643]/65">{w.text}</p>
-              </div>
-            </li>
-          ))}
+        <ol className="mx-auto mt-12 grid max-w-6xl gap-4 lg:grid-cols-3 lg:gap-5">
+          {development.blocks.map((b, i) => {
+            const Icon = DEVELOPMENT_ICONS[i % DEVELOPMENT_ICONS.length];
+            return (
+              <li key={i} className="flex flex-col rounded-2xl bg-[#F6F6F6] p-6 sm:p-7">
+                <span className="flex size-11 items-center justify-center rounded-full bg-white text-[#1E2643]" aria-hidden>
+                  <Icon className="size-5" />
+                </span>
+                <h3 className="mt-4 text-xl leading-snug font-semibold text-[#1E2643]">{b.title}</h3>
+                {b.text && <p className="mt-2 text-[#1E2643]/70">{b.text}</p>}
+                {b.points.length > 0 && (
+                  <ul className="mt-4 flex flex-col gap-2.5">
+                    {b.points.map((p) => (
+                      <li key={p} className="flex gap-2.5 text-[#1E2643]">
+                        <Check className="mt-1 size-4 shrink-0 text-[#1FBF73]" aria-hidden />
+                        <span>{p}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
         </ol>
 
-        <div className="mt-12 text-center">
-          <a
-            href="#products"
-            className="inline-flex h-12 items-center rounded-full bg-[#1E2643] px-7 text-base font-medium text-white transition hover:bg-[#141A30]"
-          >
-            {playWays.button} · {formatPrice(prices.find((p) => p.key === "mat")?.price ?? 99000)}
-          </a>
-        </div>
+        {development.note && (
+          <p className="mx-auto mt-8 flex max-w-3xl items-start justify-center gap-2 text-center text-sm text-[#1E2643]/60">
+            <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>{development.note}</span>
+          </p>
+        )}
+
+        {development.button && (
+          <div className="mt-10 text-center">
+            <a
+              href="#products"
+              className="inline-flex h-12 items-center rounded-full bg-[#1E2643] px-7 text-base font-medium text-white transition hover:bg-[#141A30]"
+            >
+              {development.button}
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );

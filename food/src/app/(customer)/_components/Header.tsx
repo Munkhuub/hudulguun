@@ -15,7 +15,7 @@ import { UserProfile } from "./UserProfile";
 const navItems = (nav: SiteContent["nav"]) => [
   { href: "/#story", label: nav.about },
   { href: "/#products", label: nav.shop },
-  { href: "/#play", label: nav.play },
+  { href: "/#play-ideas", label: nav.play },
   { href: "/#safety", label: nav.safety },
   { href: "/#faq", label: nav.faq },
 ];

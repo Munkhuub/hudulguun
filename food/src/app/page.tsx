@@ -1,6 +1,5 @@
 import { HomePage } from "./(customer)/_components/HomePage";
 import { sanitizeBanners, type Banner } from "@/lib/banner";
-import { getHomePrices } from "@/lib/price";
 import { serverFetch } from "@/lib/server-api";
 
 export type { CategoryType } from "./(customer)/_components/HomePage";
@@ -22,17 +21,7 @@ async function getBanner(): Promise<Banner | null> {
   }
 }
 
-// Prices quoted in the homepage text.
-async function getPrices() {
-  try {
-    const res = await serverFetch("food", { next: { revalidate: BANNER_REVALIDATE_SECONDS } });
-    return getHomePrices(res.ok ? (await res.json())?.food : null);
-  } catch {
-    return getHomePrices(null);
-  }
-}
-
 export default async function Page() {
-  const [banner, prices] = await Promise.all([getBanner(), getPrices()]);
-  return <HomePage banner={banner} prices={prices} />;
+  const banner = await getBanner();
+  return <HomePage banner={banner} />;
 }

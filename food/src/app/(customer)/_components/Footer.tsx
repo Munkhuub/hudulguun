@@ -31,7 +31,7 @@ export const Footer = () => {
             <h2 className="mb-1 text-xs font-bold tracking-[0.18em] text-[#FFFFFF]/50 uppercase">{footer.menuTitle}</h2>
             <Link href="/#story" className={linkCls}>{nav.about}</Link>
             <Link href="/#products" className={linkCls}>{nav.products}</Link>
-            <Link href="/#play" className={linkCls}>{nav.play}</Link>
+            <Link href="/#play-ideas" className={linkCls}>{nav.play}</Link>
             <Link href="/#safety" className={linkCls}>{nav.safety}</Link>
             <Link href="/#faq" className={linkCls}>{nav.faq}</Link>
           </nav>
