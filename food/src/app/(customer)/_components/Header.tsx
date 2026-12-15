@@ -108,12 +108,13 @@ export const Header = () => {
 
           <HomeLogo />
 
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 xl:flex" aria-label="Үндсэн цэс">
+          {/* Takes the room between the logo and the icons; long (admin-edited) labels wrap instead of overlapping. */}
+          <nav className="hidden min-w-0 flex-1 items-center justify-center gap-6 px-4 xl:flex" aria-label="Үндсэн цэс">
             {NAV.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
-                className="font-display text-base font-medium whitespace-nowrap text-[#1E2643] decoration-1 underline-offset-8 hover:underline"
+                className="font-display text-center text-[15px] leading-tight font-medium text-[#1E2643] decoration-1 underline-offset-8 hover:underline"
               >
                 {n.label}
               </Link>
