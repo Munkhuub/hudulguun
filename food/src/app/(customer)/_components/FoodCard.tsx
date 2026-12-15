@@ -31,13 +31,13 @@ export const FoodCard = ({ food }: FoodCardProps) => {
 
   return (
     <article className="group flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white">
-      <div className="relative aspect-square w-full overflow-hidden bg-white">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-white sm:aspect-square">
         <ProductImage
           src={food.image}
           alt={getPhotoAlt(food)}
           fill
           sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          className="object-contain transition-transform duration-500 group-hover:scale-[1.04] sm:object-cover"
         />
       </div>
 

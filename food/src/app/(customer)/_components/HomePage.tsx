@@ -3,14 +3,15 @@
 import { Header } from "./Header";
 import { HeroBanner } from "./HeroBanner";
 import type { Banner } from "@/lib/banner";
-import { Categories } from "./Categories";
+import { Categories, CategoryBar, type CategoryInfo } from "./Categories";
 import { Footer } from "./Footer";
-import { useEffect, useState } from "react";
-import { Foods } from "./Foods";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Foods, type FoodsType } from "./Foods";
 import { Faq, FounderStory, HowToUse, PlayWays, Safety, Story } from "./HomeSections";
 import { PlayIdeas } from "./PlayIdeas";
 import type { HomePrice } from "@/lib/price";
 import { api } from "@/axios";
+import { getPhotoAlt } from "@/lib/product-content";
 import {
   CategoriesSkeleton,
   CategorySkeleton,
@@ -23,6 +24,7 @@ export type CategoryType = {
 
 export function HomePage({ banner, prices }: { banner: Banner | null; prices: HomePrice[] }) {
   const [category, setCategory] = useState<CategoryType[]>([]);
+  const [products, setProducts] = useState<FoodsType[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -31,12 +33,15 @@ export function HomePage({ banner, prices }: { banner: Banner | null; prices: Ho
     try {
       setLoading(true);
       setLoadError(false);
-      const response = await api.get("/category");
-      setCategory(response.data.categories ?? []);
+      // Categories and all products in one go: the tiles need counts and a picture.
+      const [cats, foods] = await Promise.all([api.get("/category"), api.get("/food")]);
+      setCategory(cats.data.categories ?? []);
+      setProducts(foods.data.food ?? []);
     } catch (error) {
       // warn, not error: the Next dev overlay pops up on console.error
       console.warn("Error fetching categories:", error);
       setCategory([]);
+      setProducts([]);
       setLoadError(true);
     } finally {
       setLoading(false);
@@ -47,9 +52,36 @@ export function HomePage({ banner, prices }: { banner: Banner | null; prices: Ho
     getCategories();
   }, []);
 
-  const handleAllDishesClick = () => {
-    setSelectedCategory("");
-  };
+  const byCategory = useMemo(() => {
+    const map: Record<string, FoodsType[]> = {};
+    for (const p of products) {
+      const id = p.category?._id;
+      if (id) (map[id] ??= []).push(p);
+    }
+    return map;
+  }, [products]);
+
+  // Only categories that have something to buy.
+  const categoryInfo: CategoryInfo[] = useMemo(
+    () =>
+      category
+        .filter((c) => byCategory[c._id]?.length)
+        .map((c) => {
+          const first = byCategory[c._id][0];
+          return { ...c, count: byCategory[c._id].length, image: first?.image, imageAlt: first ? getPhotoAlt(first) : undefined };
+        }),
+    [category, byCategory]
+  );
+  const total = categoryInfo.reduce((n, c) => n + c.count, 0);
+
+  const selectCategory = useCallback((id: string, scroll = false) => {
+    setSelectedCategory(id);
+    if (!scroll) return;
+    requestAnimationFrame(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("product-list")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+  }, []);
 
   return (
     <div className="w-full">
@@ -77,26 +109,36 @@ export function HomePage({ banner, prices }: { banner: Banner | null; prices: Ho
         ) : (
           <>
             <Categories
-              setSelectedCategory={setSelectedCategory}
-              category={category}
+              categories={categoryInfo}
+              total={total}
               selectedCategory={selectedCategory}
-              handleAllDishesClick={handleAllDishesClick}
+              onSelect={selectCategory}
+            />
+            <CategoryBar
+              categories={categoryInfo}
+              total={total}
+              selectedCategory={selectedCategory}
+              onSelect={selectCategory}
             />
 
-            {category
-              .filter((categories) => {
-                if (selectedCategory === "") return true;
-                return selectedCategory === categories._id;
-              })
-              .map((item) => (
-                <div key={item._id}>
+            <div id="product-list" className="scroll-mt-32">
+              {categoryInfo
+                .filter((c) => selectedCategory === "" || selectedCategory === c._id)
+                .map((c) => (
                   <Foods
-                    categoryId={item._id}
-                    categoryName={item.categoryName}
-                    selectedCategory={selectedCategory}
+                    key={c._id}
+                    categoryId={c._id}
+                    categoryName={c.categoryName}
+                    products={byCategory[c._id]}
+                    showTitle={selectedCategory === "" && categoryInfo.length > 1}
                   />
-                </div>
-              ))}
+                ))}
+              {total === 0 && (
+                <p className="mx-5 mt-10 rounded-2xl bg-white px-4 py-12 text-center text-[#1E2643]/60">
+                  Одоогоор бүтээгдэхүүн алга.
+                </p>
+              )}
+            </div>
           </>
         )}
         </section>

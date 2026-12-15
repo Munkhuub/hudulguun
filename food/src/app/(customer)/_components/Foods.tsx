@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useMemo } from "react";
 import { FoodCard } from "./FoodCard";
-import { api } from "@/axios";
-import { CategorySkeleton } from "./CategorySkeleton";
 import { useProductContent } from "@/components/SiteContentProvider";
 
 export type FoodsType = {
   foodName: string;
   ingredients: string;
   image: string;
-  category: { categoryName: string };
+  category: { categoryName: string; _id?: string };
   price: number;
   preOrderPrice?: number | null;
   isPreOrder?: boolean;
@@ -16,75 +14,41 @@ export type FoodsType = {
   variants?: string[];
 };
 
-type AppetizersType = {
+type FoodsProps = {
   categoryId: string;
   categoryName: string;
-  selectedCategory: string;
+  products: FoodsType[];
+  /** In the "Бүгд" view each category gets its own heading. */
+  showTitle: boolean;
 };
 
-export const Foods = ({
-  categoryId,
-  categoryName,
-  selectedCategory,
-}: AppetizersType) => {
+/** One category's products. Data is loaded once by HomePage. */
+export const Foods = ({ categoryId, categoryName, products, showTitle }: FoodsProps) => {
   const getContent = useProductContent();
-  const [foods, setFoods] = useState<FoodsType[]>([]);
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const items = useMemo(
+    () => products.map((p) => ({ ...p, foodName: getContent(p._id)?.name ?? p.foodName })),
+    [products, getContent]
+  );
 
-  const getFoods = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(false);
-      const response = await api.get(`/food?categoryId=${categoryId}`);
-      const products: FoodsType[] = response.data.food || [];
-      setFoods(products.map((p) => ({ ...p, foodName: getContent(p._id)?.name ?? p.foodName })));
-    } catch (error) {
-      console.error("Error fetching foods:", error);
-      setError(true);
-      setFoods([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [categoryId, getContent]);
-
-  useEffect(() => {
-    getFoods();
-  }, [getFoods]);
-
-  // Real title + placeholder cards, so the section doesn't pop in late.
-  if (loading) return <CategorySkeleton title={categoryName} />;
-
-  if (!foods.length && !selectedCategory) return null;
+  if (!items.length) return null;
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-5 pt-10 sm:px-6 lg:px-8">
-      {selectedCategory === "" && (
-        <h3 className="mb-4 text-base font-medium text-[#1E2643]/70">
+    <section
+      id={`cat-${categoryId}`}
+      aria-label={categoryName}
+      className="mx-auto w-full max-w-7xl scroll-mt-32 px-5 pt-10 sm:px-6 lg:px-8"
+    >
+      {showTitle && (
+        <h3 className="mb-4 flex items-baseline gap-2 text-lg font-semibold text-[#1E2643]">
           {categoryName}
+          <span className="text-sm font-normal text-[#1E2643]/50">{items.length}</span>
         </h3>
       )}
-      {error ? (
-        <div className="rounded-2xl bg-white px-4 py-12 text-center">
-          <p className="mb-4 text-[#1E2643]/70">Бүтээгдэхүүн ачааллаж чадсангүй</p>
-          <button
-            onClick={getFoods}
-            className="h-11 rounded-full bg-[#1E2643] px-6 text-sm font-medium text-white hover:bg-[#141A30]"
-          >
-            Дахин оролдох
-          </button>
-        </div>
-      ) : foods.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {foods.map((food) => (
-            <FoodCard food={food} key={food._id} />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-2xl bg-white px-4 py-12 text-center text-[#1E2643]/60">
-          Энэ ангилалд одоогоор бүтээгдэхүүн алга.
-        </div>
-      )}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        {items.map((food) => (
+          <FoodCard food={food} key={food._id} />
+        ))}
+      </div>
     </section>
   );
 };

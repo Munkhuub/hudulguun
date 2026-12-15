@@ -7,7 +7,7 @@ const SECTION = "mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8";
 /** Mirrors FoodCard. */
 export const ProductCardSkeleton = () => (
   <div className="flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white">
-    <div className={`aspect-square w-full ${pulse}`} />
+    <div className={`aspect-[4/3] w-full sm:aspect-square ${pulse}`} />
     <div className="flex flex-1 flex-col gap-2 p-5">
       <div className={`h-6 w-3/5 rounded ${pulse}`} />
       <div className={`h-4 w-full rounded ${pulse}`} />
