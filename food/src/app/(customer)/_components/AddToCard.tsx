@@ -45,7 +45,7 @@ export const AddToCard = ({ food }: AddToCardProps) => {
 
       <DialogContent className="max-h-[92vh] w-[calc(100%-2rem)] overflow-y-auto rounded-3xl p-4 sm:max-w-2xl sm:p-6">
         <div className="flex min-w-0 flex-col gap-5 md:flex-row md:gap-6">
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F6F6F6] md:w-1/2">
+          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F6F6F6] md:w-1/2 md:self-start">
             <ProductImage src={food.image} alt={getPhotoAlt(food)} fill sizes="(min-width: 768px) 320px, 90vw" className="object-cover" />
           </div>
 
