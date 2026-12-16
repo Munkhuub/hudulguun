@@ -67,7 +67,8 @@ Do renames incrementally (model → controller → route → frontend) so the ap
   images: string[];
   price: number;              // 99000  (үндсэн үнэ)
   preOrderPrice?: number;     // 89000
-  isPreOrder: boolean;        // admin toggles on/off
+  isPreOrder: boolean;        // orders are taken before the goods arrive; preOrderPrice is optional
+  stock: number | null;       // pieces left for the whole product; null = not counted, 0 = sold out
   variants: { name: string; color: string; images: string[]; stock: number }[];
   specs: { label: string; value: string }[];
   isActive: boolean;
@@ -136,7 +137,7 @@ Price shown = `isPreOrder && preOrderPrice ? preOrderPrice : price`. No buyer li
 - **No silent failures:** every API call has loading, error (sonner toast in Mongolian) and empty states; disable submit buttons while pending to prevent double orders.
 - **Cart persists** (localStorage, wrapped in try/catch) and survives refresh; removes products that no longer exist.
 - **Orders are idempotent:** client sends an `idempotencyKey`; API ignores duplicates.
-- **Stock per variant** updated with atomic `$inc` + condition; out-of-stock variants shown disabled.
+- **Stock per product** (`food-api/src/utils/stock.ts`): taken atomically when the order is created, returned when it is canceled (or deleted before shipping). Pre-order and uncounted products are not limited.
 - **Mongo connection cached** for Vercel serverless; DB indexes on `slug`, `order.createdAt`, `order.phone`.
 - **Images** on Cloudinary/Vercel Blob (URL in DB), served via `next/image`.
 - **Admin routes** protected by JWT + role check on the API, not only in the UI.

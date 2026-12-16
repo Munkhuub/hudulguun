@@ -3,9 +3,11 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { FoodsType } from "./Foods";
-import { MAX_QTY, useCart } from "./CartContext";
+import { useCart } from "./CartContext";
 import { ProductImage } from "@/components/ProductImage";
 import { PriceTag } from "@/components/PriceTag";
+import { StockBadge } from "@/components/StockBadge";
+import { isSoldOut } from "@/lib/stock";
 import { getPrice } from "@/lib/price";
 import { getPhotoAlt } from "@/lib/product-content";
 import { useProductContent } from "@/components/SiteContentProvider";
@@ -22,7 +24,9 @@ export const AddToCard = ({ food }: AddToCardProps) => {
   const [quantity, setQuantity] = useState(1);
   const [variant, setVariant] = useState(variants[0] ?? "");
   const [open, setOpen] = useState(false);
-  const { addToCart } = useCart();
+  const { addToCart, roomFor } = useCart();
+  // How many more fit: the stock minus what is in the cart already.
+  const room = roomFor(food);
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
@@ -32,14 +36,25 @@ export const AddToCard = ({ food }: AddToCardProps) => {
     }
   };
 
-  const canAdd = !variants.length || variants.includes(variant);
+  const canAdd = quantity <= room && (!variants.length || variants.includes(variant));
+
+  if (isSoldOut(food)) {
+    return (
+      <Button
+        disabled
+        className="mt-3 h-12 w-full rounded-full bg-[#1E2643]/10 text-base font-medium text-[#1E2643] shadow-none disabled:opacity-100"
+      >
+        Дууссан
+      </Button>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button className="mt-3 h-12 w-full rounded-full bg-[#1E2643] text-base font-medium text-white shadow-none hover:bg-[#141A30]">
           <Plus className="size-4" />
-          Сагсанд нэмэх
+          {food.isPreOrder ? "Урьдчилан захиалах" : "Сагсанд нэмэх"}
         </Button>
       </DialogTrigger>
 
@@ -55,7 +70,13 @@ export const AddToCard = ({ food }: AddToCardProps) => {
               <DialogDescription className="mt-2 line-clamp-4 text-sm whitespace-pre-line text-[#1E2643]/60">
                 {getContent(food._id)?.summary ?? food.ingredients}
               </DialogDescription>
-              <PriceTag product={food} className="font-display mt-3 text-xl font-bold" />
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <PriceTag product={food} className="font-display text-xl font-bold" />
+                <StockBadge product={food} />
+              </div>
+              {food.isPreOrder && (
+                <p className="mt-2 text-sm text-[#1E2643]/70">Бараа ирмэгц бид тантай холбогдож, хүргэх өдрийг хэлнэ.</p>
+              )}
             </div>
 
             {/* A single colour is nothing to choose: it is selected already and still goes on the order. */}
@@ -97,8 +118,8 @@ export const AddToCard = ({ food }: AddToCardProps) => {
                 <button
                   type="button"
                   className="flex size-10 items-center justify-center rounded-full bg-white disabled:opacity-40"
-                  onClick={() => setQuantity((q) => Math.min(MAX_QTY, q + 1))}
-                  disabled={quantity >= MAX_QTY}
+                  onClick={() => setQuantity((q) => Math.min(room, q + 1))}
+                  disabled={quantity >= room}
                   aria-label="Тоо нэмэх"
                 >
                   <Plus className="size-4" />
@@ -106,6 +127,9 @@ export const AddToCard = ({ food }: AddToCardProps) => {
               </div>
             </div>
 
+            {room < 1 && (
+              <p role="status" className="text-sm text-[#8A4B00]">Үлдсэн бүх бараа таны сагсанд орсон байна.</p>
+            )}
             <Button
               type="button"
               disabled={!canAdd}

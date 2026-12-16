@@ -3,6 +3,7 @@ import { randomBytes, randomInt } from "crypto";
 import { orderModel } from "../../models/food-order.model";
 import { foodModel } from "../../models/food.model";
 import { userModel } from "../../models/user.model";
+import { returnStock, takeStock } from "../../utils/stock";
 import { effectivePrice } from "../../utils/price";
 import { wireEnabled } from "../../utils/wire";
 import { deliveryFee as getDeliveryFee, PICKUP_POINTS } from "../../utils/delivery";
@@ -106,6 +107,8 @@ export const createOrderController = async (req, res) => {
         variant: variants.length ? line.variant : "",
         quantity: line.quantity,
         price: effectivePrice(product),
+        preOrder: product.isPreOrder === true,
+        stockTaken: false,
       });
     }
     const deliveryFee = getDeliveryFee(deliveryMethod, district);
@@ -116,6 +119,16 @@ export const createOrderController = async (req, res) => {
     if (body.expectedTotal !== undefined && Number(body.expectedTotal) !== totalPrice) {
       return res.status(409).json({ message: "Price changed", totalPrice });
     }
+
+    const { taken, short } = await takeStock(orderItems);
+    if (short.length) {
+      // The other half of a double tap may have just bought the last one: that is this buyer's order.
+      const existing = idempotencyKey ? await orderModel.findOne({ idempotencyKey }) : null;
+      if (existing) return res.status(200).json({ order: publicOrder(existing), duplicate: true });
+      return res.status(409).json({ message: "Out of stock", short });
+    }
+    for (const item of orderItems) item.stockTaken = taken.has(item.food);
+    const putBack = () => returnStock(orderItems.filter((i) => i.stockTaken));
 
     const now = new Date();
     const doc = {
@@ -133,25 +146,33 @@ export const createOrderController = async (req, res) => {
       payToken: randomBytes(24).toString("hex"),
       totalPrice,
       foodOrderItems: orderItems,
+      stockHeld: taken.size > 0,
       status: "Pending" as const,
       createdAt: now,
       updatedAt: now,
     };
 
     // Retry on the (rare) order-number collision.
-    for (let attempt = 0; attempt < 5; attempt++) {
-      try {
-        const order = await orderModel.create({ ...doc, orderNumber: newOrderNumber() });
-        return res.status(201).json({ order: publicOrder(order) });
-      } catch (error: any) {
-        if (error?.code !== 11000) throw error;
-        if (error?.keyPattern?.idempotencyKey) {
-          const existing = await orderModel.findOne({ idempotencyKey });
-          if (existing) return res.status(200).json({ order: publicOrder(existing), duplicate: true });
+    let order = null;
+    try {
+      for (let attempt = 0; attempt < 5 && !order; attempt++) {
+        try {
+          order = await orderModel.create({ ...doc, orderNumber: newOrderNumber() });
+        } catch (error: any) {
+          if (error?.code !== 11000) throw error;
+          const existing = error?.keyPattern?.idempotencyKey ? await orderModel.findOne({ idempotencyKey }) : null;
+          if (existing) {
+            await putBack();
+            return res.status(200).json({ order: publicOrder(existing), duplicate: true });
+          }
         }
       }
+      if (!order) throw new Error("Could not allocate order number");
+    } catch (error) {
+      await putBack();
+      throw error;
     }
-    throw new Error("Could not allocate order number");
+    return res.status(201).json({ order: publicOrder(order) });
   } catch (error) {
     console.error("Create order failed:", error);
     res.status(500).json({ message: "Server error" });

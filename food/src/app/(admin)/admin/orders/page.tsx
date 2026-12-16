@@ -42,6 +42,7 @@ export type ordersType = {
   foodOrderItems: Array<{
     food: { foodName: string; image: string; _id: string } | null;
     variant?: string;
+    preOrder?: boolean;
     quantity: number;
   }>;
   shippingAddress: string;

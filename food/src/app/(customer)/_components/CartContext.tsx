@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { toast } from "sonner";
 import { api } from "@/axios";
 import { getPrice } from "@/lib/price";
+import { stockLeft } from "@/lib/stock";
 import { FoodsType } from "./Foods";
 
 export interface CartItem {
@@ -16,6 +17,9 @@ export interface CartItem {
   quantity: number;
   image: string;
   ingredients: string;
+  /** Pieces left when last checked, shared by all lines of the product; null = no limit. */
+  stock: number | null;
+  preOrder: boolean;
 }
 
 interface CartContextType {
@@ -25,9 +29,13 @@ interface CartContextType {
   removeItem: (key: string) => void;
   removeProducts: (productIds: string[]) => void;
   updateQuantity: (key: string, newQuantity: number) => void;
+  /** How many more of this product can be added to the cart. */
+  roomFor: (product: FoodsType) => number;
+  /** The same for a line that is in the cart already. */
+  roomForLine: (item: CartItem) => number;
   calculateTotal: () => string;
   clearCart: () => void;
-  /** Re-reads prices from the API and drops deleted products. Resolves to true if anything changed. */
+  /** Re-reads prices and stock, drops what can't be bought any more. Resolves to true if anything changed. */
   syncCart: () => Promise<boolean>;
 }
 
@@ -57,10 +65,29 @@ const sanitize = (raw: unknown): CartItem[] => {
       foodName: String((i as CartItem).foodName ?? ""),
       image: String((i as CartItem).image ?? ""),
       ingredients: String((i as CartItem).ingredients ?? ""),
+      stock: typeof (i as CartItem).stock === "number" ? (i as CartItem).stock : null,
+      preOrder: (i as CartItem).preOrder === true,
     });
   }
   return out;
 };
+
+/** Cart with today's prices and stock: deleted and sold-out products go, quantities shrink to what is left. */
+const refresh = (items: CartItem[], products: Map<string, FoodsType>): CartItem[] => {
+  const used = new Map<string, number>();
+  return items.flatMap((i) => {
+    const product = products.get(i.id);
+    if (!product) return [];
+    const stock = stockLeft(product);
+    const before = used.get(i.id) ?? 0;
+    const quantity = stock === null ? i.quantity : Math.min(i.quantity, stock - before);
+    if (quantity < 1) return [];
+    used.set(i.id, before + quantity);
+    return [{ ...i, quantity, stock, price: getPrice(product).current, preOrder: product.isPreOrder === true }];
+  });
+};
+
+const inCart = (items: CartItem[], id: string) => items.reduce((n, i) => (i.id === id ? n + i.quantity : n), 0);
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
@@ -95,15 +122,14 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     if (cartRef.current.length === 0) return false;
     const { data } = await api.get("/food");
     if (!Array.isArray(data?.food)) return false;
-    const prices = new Map<string, number>(
-      (data.food as FoodsType[]).map((f) => [f._id, getPrice(f).current])
+    const products = new Map((data.food as FoodsType[]).map((f) => [f._id, f]));
+    const current = cartRef.current;
+    const next = refresh(current, products);
+    setCartItems((prev) => refresh(prev, products));
+    return (
+      next.length !== current.length ||
+      next.some((n, k) => n.price !== current[k].price || n.quantity !== current[k].quantity || n.preOrder !== current[k].preOrder)
     );
-    const isStale = (i: CartItem) => prices.get(i.id) !== i.price;
-    if (!cartRef.current.some(isStale)) return false;
-    setCartItems((prev) =>
-      prev.filter((i) => prices.has(i.id)).map((i) => ({ ...i, price: prices.get(i.id) ?? i.price }))
-    );
-    return true;
   }, []);
 
   // A saved cart can be days old: refresh its prices once after loading it.
@@ -111,7 +137,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     if (!hydrated) return;
     syncCart()
       .then((changed) => {
-        if (changed) toast("Таны сагсан дахь бүтээгдэхүүн, үнэ шинэчлэгдлээ");
+        if (changed) toast("Үнэ эсвэл үлдэгдэл өөрчлөгдсөн тул таны сагс шинэчлэгдлээ");
       })
       .catch(() => {
         // Offline: keep the saved prices. The API re-checks the total when ordering.
@@ -120,12 +146,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const addToCart = (food: FoodsType, quantity: number, variant = "") => {
     const key = lineKey(food._id, variant);
-    const price = getPrice(food).current;
+    const fresh = { price: getPrice(food).current, stock: stockLeft(food), preOrder: food.isPreOrder === true };
     setCartItems((prev) => {
       const existing = prev.find((i) => i.key === key);
       if (existing) {
         return prev.map((i) =>
-          i.key === key ? { ...i, price, quantity: Math.min(i.quantity + quantity, MAX_QTY) } : i
+          i.key === key ? { ...i, ...fresh, quantity: Math.min(i.quantity + quantity, MAX_QTY) } : i
         );
       }
       return [
@@ -135,7 +161,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
           id: food._id,
           variant,
           foodName: food.foodName,
-          price,
+          ...fresh,
           quantity: Math.min(quantity, MAX_QTY),
           image: food.image,
           ingredients: food.ingredients,
@@ -144,6 +170,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     });
     toast.success(`${food.foodName}${variant ? ` · ${variant}` : ""} (${quantity} ш) сагсанд нэмэгдлээ`);
   };
+
+  const room = (id: string, stock: number | null) =>
+    Math.max(0, Math.min(MAX_QTY, stock ?? MAX_QTY) - inCart(cartItems, id));
+  const roomFor = (product: FoodsType) => room(product._id, stockLeft(product));
+  const roomForLine = (item: CartItem) => room(item.id, item.stock);
 
   const removeItem = (key: string) => {
     const removed = cartItems.find((i) => i.key === key);
@@ -173,7 +204,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <CartContext.Provider
-      value={{ cartItems, hydrated, addToCart, removeItem, removeProducts, updateQuantity, calculateTotal, clearCart, syncCart }}
+      value={{ cartItems, hydrated, addToCart, removeItem, removeProducts, updateQuantity, roomFor, roomForLine, calculateTotal, clearCart, syncCart }}
     >
       {children}
     </CartContext.Provider>

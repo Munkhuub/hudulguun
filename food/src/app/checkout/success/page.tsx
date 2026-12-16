@@ -26,6 +26,7 @@ type PaymentView = LastOrder & {
   paid: boolean;
   canPay: boolean;
   countryside?: boolean;
+  preOrder?: boolean;
   emailed?: boolean;
 };
 
@@ -164,7 +165,9 @@ function SuccessContent() {
           <div className="mt-6 flex flex-col gap-2 rounded-2xl bg-[#F6F6F6] p-4 text-[#1E2643]/80">
             <p className="font-semibold text-[#1E2643]">Захиалга амжилттай боллоо. Баярлалаа!</p>
             <p>
-              {order?.deliveryMethod === "pickup"
+              {payment.preOrder
+                ? "Урьдчилсан захиалгын бараа ирмэгц бид тантай утсаар холбогдож, хүргэх өдрийг хэлнэ."
+                : order?.deliveryMethod === "pickup"
                 ? "Захиалга бэлэн болмогц бид тантай утсаар холбогдоно."
                 : payment.countryside
                   ? "Орон нутгийн хүргэлтийн хугацаа, төлбөрийн талаар бид тантай утсаар холбогдоно."

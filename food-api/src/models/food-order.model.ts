@@ -10,6 +10,10 @@ const OrderItemSchema = new Schema(
     // Unit price at the time of ordering (server-computed), so later price changes
     // don't rewrite history.
     price: { type: Number },
+    // Ordered while the product was on pre-order.
+    preOrder: { type: Boolean, default: false },
+    // This line was taken off the counted stock.
+    stockTaken: { type: Boolean, default: false },
   },
   { _id: false }
 );
@@ -42,6 +46,8 @@ const orderSchema = new Schema({
   confirmationSentAt: { type: Date },
   totalPrice: { type: Number, required: true },
   foodOrderItems: { type: [OrderItemSchema], default: [], required: true },
+  // True while the items with stockTaken are off the shelf; false again once they were returned.
+  stockHeld: { type: Boolean, default: false },
   status: { type: String, enum: ORDER_STATUSES, default: "Pending" },
   createdAt: { type: Date, required: true },
   updatedAt: { type: Date, required: true },

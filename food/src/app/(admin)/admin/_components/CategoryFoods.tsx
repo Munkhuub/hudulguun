@@ -18,6 +18,7 @@ export type FoodsTypeCategory = {
   price: number;
   preOrderPrice?: number | null;
   isPreOrder?: boolean;
+  stock?: number | null;
   variants?: string[];
 };
 

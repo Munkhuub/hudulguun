@@ -9,7 +9,13 @@ const foodSchema = new Schema({
     type: Number,
     required: true,
   },
-  // While isPreOrder is on, customers pay preOrderPrice instead of price.
+  // Pieces left. null = not counted (always available), 0 = sold out. Ignored while isPreOrder is on.
+  stock: {
+    type: Number,
+    default: null,
+    min: 0,
+  },
+  // While isPreOrder is on, customers pay preOrderPrice (if there is one) instead of price.
   preOrderPrice: {
     type: Number,
     default: null,

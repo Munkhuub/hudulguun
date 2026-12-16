@@ -20,6 +20,7 @@ const view = (o: any) => ({
   deliveryMethod: o.deliveryMethod,
   shippingAddress: o.deliveryMethod === "pickup" ? o.shippingAddress : undefined,
   countryside: o.district === COUNTRYSIDE,
+  preOrder: o.foodOrderItems.some((i: any) => i.preOrder),
   emailed: !!o.confirmationSentAt,
   status: o.status,
   paid: !!o.paidAt || ["Paid", "Shipped", "Delivered"].includes(o.status),

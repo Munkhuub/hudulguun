@@ -148,6 +148,9 @@ export default function CheckoutPage() {
       if (res?.status === 409 && Array.isArray(res.data?.missing)) {
         removeProducts(res.data.missing.map(String));
         toast.error("Зарим бүтээгдэхүүн дууссан тул сагснаас хасагдлаа. Шалгаад дахин захиална уу.");
+      } else if (res?.status === 409 && msg === "Out of stock") {
+        await syncCart().catch(() => false);
+        toast.error("Зарим барааны үлдэгдэл хүрэлцэхгүй байна. Сагсыг тань шинэчиллээ. Шалгаад дахин захиална уу.");
       } else if (res?.status === 409 && msg === "Price changed") {
         await syncCart().catch(() => false);
         toast.error("Үнэ өөрчлөгдсөн байна. Шинэ дүнгээ шалгаад дахин баталгаажуулна уу.");
@@ -279,6 +282,7 @@ export default function CheckoutPage() {
                         {i.variant ? `${i.variant} · ` : ""}
                         {i.quantity} ш
                       </p>
+                      {i.preOrder && <p className="text-xs font-semibold text-[#A63A12]">Урьдчилсан захиалга</p>}
                     </div>
                     <p className="text-sm font-semibold">{fmt(i.price * i.quantity)}</p>
                   </li>
@@ -300,6 +304,11 @@ export default function CheckoutPage() {
                 <span className="font-bold">Нийт дүн</span>
                 <span className="font-display font-bold">{fmt(total)}</span>
               </div>
+              {cartItems.some((i) => i.preOrder) && (
+                <p className="rounded-2xl bg-[#FFE9E0] p-3 text-sm text-[#1E2643]">
+                  Урьдчилсан захиалгын бараа ирмэгц бид тантай холбогдож, хүргэх өдрийг хэлнэ.
+                </p>
+              )}
               <div className="rounded-2xl bg-[#F6F6F6] p-3 text-sm text-[#1E2643]/70">
                 <p className="font-semibold text-[#1E2643]">
                   {payOnline ? "Төлбөр: Онлайнаар төлөх" : "Төлбөр: Дансаар шилжүүлэх"}

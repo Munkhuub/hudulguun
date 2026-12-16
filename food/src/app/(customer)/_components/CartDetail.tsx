@@ -14,7 +14,7 @@ import { ProductImage } from "@/components/ProductImage";
 const fmt = (n: number) => `${n.toLocaleString("en-US")}₮`;
 
 const CartDetail = () => {
-  const { cartItems, removeItem, updateQuantity, calculateTotal } = useCart();
+  const { cartItems, removeItem, updateQuantity, roomForLine, calculateTotal } = useCart();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("cart");
@@ -59,6 +59,10 @@ const CartDetail = () => {
                 <div className="min-w-0">
                   <p className="line-clamp-2 text-sm font-bold sm:text-base">{item.foodName}</p>
                   {item.variant && <p className="text-xs text-[#1E2643]/60">{item.variant}</p>}
+                  {item.preOrder && <p className="text-xs font-semibold text-[#A63A12]">Урьдчилсан захиалга</p>}
+                  {item.stock !== null && roomForLine(item) < 1 && (
+                    <p className="text-xs text-[#8A4B00]">Үлдэгдэл: {item.stock} ш</p>
+                  )}
                 </div>
                 <button
                   className="-m-1 shrink-0 rounded-full p-2 text-[#1E2643]/50 hover:bg-[#1E2643]/5 hover:text-[#1E2643]"
@@ -79,7 +83,8 @@ const CartDetail = () => {
                   </button>
                   <span className="min-w-6 text-center text-sm font-bold">{item.quantity}</span>
                   <button
-                    className="flex size-9 items-center justify-center rounded-full hover:bg-[#1E2643]/5"
+                    className="flex size-9 items-center justify-center rounded-full hover:bg-[#1E2643]/5 disabled:opacity-40"
+                    disabled={roomForLine(item) < 1}
                     onClick={() => updateQuantity(item.key, item.quantity + 1)}
                     aria-label="Тоо нэмэх"
                   >

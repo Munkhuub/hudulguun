@@ -20,6 +20,12 @@ const deliveryText = (order: any): { text: string; address: string } => {
       address: order.shippingAddress,
     };
   }
+  if (order.foodOrderItems.some((i: any) => i.preOrder)) {
+    return {
+      text: "Урьдчилсан захиалгын бараа ирмэгц бид тантай утсаар холбогдож, хүргэх өдрийг хэлнэ.",
+      address: order.shippingAddress,
+    };
+  }
   return { text: "Хүргэлт 24–48 цагийн дотор доорх хаягаар очно.", address: order.shippingAddress };
 };
 

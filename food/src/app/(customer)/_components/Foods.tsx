@@ -10,6 +10,8 @@ export type FoodsType = {
   price: number;
   preOrderPrice?: number | null;
   isPreOrder?: boolean;
+  /** Pieces left; null = not counted, 0 = sold out. */
+  stock?: number | null;
   _id: string;
   variants?: string[];
 };

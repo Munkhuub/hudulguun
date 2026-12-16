@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { api } from "@/axios";
+import { isAxiosError } from "axios";
 type statusProps = {
   order: ordersType;
   onStatusChange?: (id: string, status: string) => void;
@@ -34,7 +35,8 @@ const OrderStatusSelect = ({ order, onStatusChange }: statusProps) => {
     } catch (error) {
       console.error("Failed to update status", error);
       setNewStatus(previous); // revert so the UI matches the database
-      toast.error("Төлөв шинэчилж чадсангүй");
+      const soldOut = isAxiosError(error) && error.response?.status === 409;
+      toast.error(soldOut ? "Барааны үлдэгдэл хүрэлцэхгүй тул захиалгыг сэргээж чадсангүй" : "Төлөв шинэчилж чадсангүй");
     }
   };
 

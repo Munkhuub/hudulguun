@@ -9,6 +9,8 @@ export type FoodInput = {
   ingredients: string;
   category: string;
   variants: string[];
+  /** Left out when the request doesn't mention it: the saved stock must stay as it is. */
+  stock?: number | null;
 };
 
 // Returns the cleaned product fields, or an error message for a 400 response.
@@ -22,6 +24,9 @@ export const validateFood = (body: any): { data: FoodInput } | { error: string }
   const rawPreOrder = body?.preOrderPrice;
   const preOrderPrice = rawPreOrder === undefined || rawPreOrder === null || rawPreOrder === "" ? null : Number(rawPreOrder);
 
+  const hasStock = body?.stock !== undefined;
+  const stock = body?.stock === null || body?.stock === "" ? null : Number(body?.stock);
+
   const rawVariants = Array.isArray(body?.variants) ? body.variants : [];
   const variants = [...new Set(rawVariants.map((v: unknown) => String(v ?? "").trim()).filter(Boolean))] as string[];
 
@@ -31,9 +36,11 @@ export const validateFood = (body: any): { data: FoodInput } | { error: string }
   if (preOrderPrice !== null && (!Number.isInteger(preOrderPrice) || preOrderPrice <= 0 || preOrderPrice >= price)) {
     return { error: "Pre-order price must be a positive whole number below the price" };
   }
-  if (isPreOrder && preOrderPrice === null) return { error: "Pre-order price is required" };
+  if (hasStock && stock !== null && (!Number.isInteger(stock) || stock < 0 || stock > 100000)) {
+    return { error: "Stock must be a whole number, 0 or more" };
+  }
   if (!/^https?:\/\//.test(image)) return { error: "Image URL is required" };
   if (!isValidObjectId(category)) return { error: "Invalid category" };
 
-  return { data: { foodName, price, preOrderPrice, isPreOrder, image, ingredients, category, variants } };
+  return { data: { foodName, price, preOrderPrice, isPreOrder, image, ingredients, category, variants, ...(hasStock && { stock }) } };
 };

@@ -54,6 +54,7 @@ const OrderedFoodView = ({ order }: OrderedProps) => {
                 <p className="flex-grow w-[171px]">
                   {item.food?.foodName ?? "Устгагдсан бүтээгдэхүүн"}
                   {item.variant ? <span className="block text-xs text-[#71717A]">{item.variant}</span> : null}
+                  {item.preOrder ? <span className="block text-xs font-semibold text-[#A63A12]">Урьдчилсан захиалга</span> : null}
                 </p>
                 <p>x{item.quantity}</p>
               </div>

@@ -6,6 +6,7 @@ import { ProductDescription } from "@/components/ProductDescription";
 import { ProductImage } from "@/components/ProductImage";
 import { ProductReviews } from "@/components/ProductReviews";
 import { PriceTag } from "@/components/PriceTag";
+import { StockBadge } from "@/components/StockBadge";
 import { formatPrice } from "@/lib/brand";
 import { getPhotoAlt, getReviewGroup } from "@/lib/product-content";
 import { useProductContent } from "@/components/SiteContentProvider";
@@ -61,7 +62,10 @@ export const FoodCard = ({ food }: FoodCardProps) => {
         )}
 
         <div className="mt-auto pt-1">
-          <PriceTag product={food} className="text-lg font-semibold" />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <PriceTag product={food} className="text-lg font-semibold" />
+            <StockBadge product={food} />
+          </div>
           <AddToCard food={food} />
           <details className="group/more mt-3" onToggle={(e) => e.currentTarget.open && setMoreOpen(true)}>
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center gap-1.5 text-sm font-semibold text-[#1E2643] [&::-webkit-details-marker]:hidden">

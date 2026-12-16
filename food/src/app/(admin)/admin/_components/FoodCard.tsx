@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EditFood } from "./EditFood";
 import { FoodsTypeCategory } from "./CategoryFoods";
 import { PriceTag } from "@/components/PriceTag";
+import { StockBadge } from "@/components/StockBadge";
 
 type FoodCardProps = {
   food: FoodsTypeCategory;
@@ -32,6 +33,7 @@ export const FoodCard = ({ food, categoryId, getFoods, onProductMoved }: FoodCar
             </h3>
           </div>
           <PriceTag product={food} className="text-sm md:text-base font-semibold" />
+          <StockBadge product={food} />
           <p className="text-xs sm:text-sm md:text-sm leading-relaxed line-clamp-2 text-gray-600">
             {food.ingredients}
           </p>

@@ -21,7 +21,8 @@ import { FoodEditDeleteButton } from "./FoodEditDeleteButton";
 import { api } from "@/axios";
 import { toast } from "sonner";
 import { parseVariants, VARIANTS_HINT } from "./variants";
-import { preOrderError } from "./pre-order";
+import { stockFormError, stockFormOf, stockPayload } from "./stock-form";
+import { StockFields } from "./StockFields";
 
 type CategoryEditProps = {
   food: FoodsTypeCategory;
@@ -37,49 +38,63 @@ const formSchema = z.object({
   price: z.number().positive("Үнэ 0-ээс их байх ёстой"),
   categoryId: z.string().min(1, "Ангилал сонгоно уу"),
   image: z.string().url("Зураг оруулна уу"),
-  isPreOrder: z.boolean(),
-  preOrderPrice: z.string(),
-}).superRefine((v, ctx) => {
-  const message = preOrderError(v.isPreOrder, v.preOrderPrice, v.price);
-  if (message) ctx.addIssue({ code: "custom", path: ["preOrderPrice"], message });
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
+const formValuesOf = (food: FoodsTypeCategory, categoryId: string): FormValues => ({
+  foodName: food.foodName,
+  ingredients: food.ingredients,
+  variants: (food.variants ?? []).join(", "),
+  price: food.price,
+  categoryId,
+  image: food.image || "",
+});
+
 export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: CategoryEditProps) => {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const [initialStock, setInitialStock] = useState(() => stockFormOf(food));
+  const [stock, setStock] = useState(initialStock);
+  const [stockError, setStockError] = useState<string | null>(null);
 
   const {
     register,
     setValue,
     handleSubmit,
+    reset,
     watch,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      foodName: food.foodName,
-      ingredients: food.ingredients,
-      variants: (food.variants ?? []).join(", "),
-      price: food.price,
-      categoryId: categoryId,
-      image: food.image || "",
-      isPreOrder: food.isPreOrder ?? false,
-      preOrderPrice: food.preOrderPrice ? String(food.preOrderPrice) : "",
-    },
+    defaultValues: formValuesOf(food, categoryId),
   });
 
+  // Every opening starts from the saved product, not from what was typed last time.
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      const saved = stockFormOf(food);
+      reset(formValuesOf(food, categoryId));
+      setInitialStock(saved);
+      setStock(saved);
+      setStockError(null);
+    }
+    setOpen(next);
+  };
+
   const handleUpdate = async (data: FormValues) => {
+    const problem = stockFormError(stock, data.price);
+    setStockError(problem);
+    if (problem) return;
     try {
       setLoading(true);
 
-      const { categoryId: category, variants, preOrderPrice, ...rest } = data;
+      const { categoryId: category, variants, ...rest } = data;
       await api.put(`/food/${food._id}`, {
         ...rest,
         category,
         variants: parseVariants(variants),
-        preOrderPrice: preOrderPrice ? Number(preOrderPrice) : null,
+        ...stockPayload(stock, initialStock),
       });
 
       toast.success("Бүтээгдэхүүн шинэчлэгдлээ");
@@ -104,7 +119,7 @@ export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: Categor
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button
           className="absolute rounded-full right-9 top-[81px] bg-white size-11"
@@ -225,24 +240,18 @@ export const EditFood = ({ food, categoryId, getFoods, onProductMoved }: Categor
           </div>
 
           <div className="grid grid-cols-4 items-start gap-4">
-            <Label htmlFor="preOrderPrice" className="text-right text-[#71717A] text-xs mt-1">
-              Урьдчилсан захиалга
+            <Label htmlFor="stock-mode" className="text-right text-[#71717A] text-xs mt-2">
+              Нөөц
             </Label>
-            <div className="col-span-3 flex flex-col gap-2">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" {...register("isPreOrder")} className="size-5 accent-[#1E2643]" />
-                Хямдралтай үнээр зарах
-              </label>
-              <Input
-                id="preOrderPrice"
-                type="number"
-                placeholder="Урьдчилсан захиалгын үнэ (₮)"
-                {...register("preOrderPrice")}
-                className={`w-full max-w-[288px] ${errors.preOrderPrice ? "border-red-500" : ""}`}
+            <div className="col-span-3">
+              <StockFields
+                value={stock}
+                onChange={(next) => {
+                  setStock(next);
+                  setStockError(null);
+                }}
+                error={stockError}
               />
-              {errors.preOrderPrice && (
-                <p className="text-red-500 text-sm">{errors.preOrderPrice.message}</p>
-              )}
             </div>
           </div>
 
