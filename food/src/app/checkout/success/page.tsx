@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Header } from "../../(customer)/_components/Header";
 import { Footer } from "../../(customer)/_components/Footer";
 import { api } from "@/axios";
-import { BANK, LAST_ORDER_KEY, MESSENGER_URL, startPayment } from "../constants";
+import { BANK, LAST_ORDER_KEY, MESSENGER_URL, ORDER_PHONE, startPayment } from "../constants";
 
 type LastOrder = {
   orderNumber?: string;
@@ -168,11 +168,18 @@ function SuccessContent() {
                 ? "Захиалга бэлэн болмогц бид тантай утсаар холбогдоно."
                 : payment.countryside
                   ? "Орон нутгийн хүргэлтийн хугацаа, төлбөрийн талаар бид тантай утсаар холбогдоно."
-                  : "Хүргэлт 24–48 цагийн дотор таны хаягаар очно."}
+                  : "Таны захиалга 24–48 цагийн дотор хүргэгдэнэ."}
             </p>
             {order?.deliveryMethod !== "pickup" && order?.shippingAddress && (
               <p className="text-sm break-words">{order.shippingAddress}</p>
             )}
+            <p>
+              Асуух зүйл байвал{" "}
+              <a href={`tel:${ORDER_PHONE}`} className="font-semibold whitespace-nowrap text-[#0066CC] underline">
+                {ORDER_PHONE}
+              </a>{" "}
+              дугаарт холбогдоорой.
+            </p>
             {payment.emailed && <p className="text-sm">Захиалгын мэдээллийг имэйлээр тань илгээлээ.</p>}
           </div>
         ) : waiting ? (

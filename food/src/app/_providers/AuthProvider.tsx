@@ -26,21 +26,6 @@ type AuthContextType = {
     email: string;
     password: string;
   }) => Promise<void>;
-  signUp: ({
-    email,
-    password,
-  }: {
-    email: string;
-    password: string;
-  }) => Promise<void>;
-  /** Checkout: creates the account, or signs in when the email already has one. Throws without a toast. */
-  signUpOrIn: (account: {
-    email: string;
-    password: string;
-    name?: string;
-    phoneNumber?: string;
-    address?: string;
-  }) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -74,48 +59,6 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const signUp = async ({
-    email,
-    password,
-  }: {
-    email: string;
-    password: string;
-  }) => {
-    try {
-      setLoading(true);
-      const { data } = await api.post("/auth/signup", {
-        email,
-        password,
-      });
-      localStorage.setItem("token", data.token);
-      setAuthToken(data.token);
-      setUser(data.user);
-      toast.success("Бүртгэл амжилттай үүслээ!");
-    } catch (error) {
-      console.error("Signup error:", error);
-      toast.error("Бүртгүүлж чадсангүй. Энэ имэйл бүртгэлтэй байж магадгүй.");
-      throw error;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const signUpOrIn: AuthContextType["signUpOrIn"] = async (account) => {
-    const { data } = await api.post("/auth/signup", account).catch((error) => {
-      const exists = isAxiosError(error) && error.response?.data?.message === "User already exists";
-      if (!exists) throw error;
-      return api.post("/auth/signin", { email: account.email, password: account.password });
-    });
-    const token = `Bearer ${data.token}`;
-    try {
-      localStorage.setItem("token", token);
-    } catch {
-      // storage blocked: signed in until the page is closed
-    }
-    setAuthToken(token);
-    setUser(data.user);
   };
 
   const signOut = async () => {
@@ -163,8 +106,6 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     setUser,
     loading,
     signIn,
-    signUp,
-    signUpOrIn,
     signOut,
   };
 

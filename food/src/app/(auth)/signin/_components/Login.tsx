@@ -149,14 +149,6 @@ export const Login = () => {
             {isSubmitting ? "Нэвтэрч байна..." : "Нэвтрэх"}
           </Button>
 
-          <div className="text-center text-sm">
-            <span className="text-muted-foreground">
-              Do not have an account?{" "}
-            </span>
-            <Link href="/signup" className="text-primary hover:underline">
-              Бүртгүүлэх
-            </Link>
-          </div>
         </form>
       </div>
 

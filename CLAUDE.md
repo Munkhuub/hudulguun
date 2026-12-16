@@ -51,7 +51,7 @@ Do renames incrementally (model → controller → route → frontend) so the ap
 | `/products` | Grid, category filter |
 | `/products/[slug]` | Gallery, color variant switch (Бүдэг / Тод), price (pre-order vs regular), qty, add to cart, description sections from §6 |
 | `/cart` | Cart (existing CartDetail) |
-| `/checkout` | Name, phone (8 digits), city/district/khoroo, address, note; payment method; account required (email + password on the same form) |
+| `/checkout` | Name, phone (8 digits), city/district/khoroo, address, note; payment method; no account |
 | `/orders` | Order history (logged-in) |
 | `/admin` | Products, variants, stock, pre-order limit, orders + status |
 
@@ -114,10 +114,11 @@ Price shown = `isPreOrder && preOrderPrice ? preOrderPrice : price`. No buyer li
 
 ## 8. Checkout & payment (MVP)
 
-- An account is required: checkout has email + password fields that create the account, or sign in when the email already has one (`signUpOrIn`). `POST /orders` needs a login.
+- No customer accounts: buyers order with name, phone and address. Only the admin signs in (`/admin` → `/signin`; not linked in the header).
 - Payment: online via **Wire** hosted page when `WIRE_API_KEY` is set (`food-api/src/utils/order-payment.ts`; an order becomes Paid only after the API reads the payment back from Wire), otherwise **bank transfer** with order number as reference.
 - Delivery: Улаанбаатар хүргэлт + орон нутаг (via unaa/bus); delivery fee configurable in admin.
-- Email: the buyer gets one confirmation when the order becomes Paid (`food-api/src/utils/order-mail.ts`), only when `MAIL_USER` + `MAIL_PASSWORD` are set. Delivery promise in Ulaanbaatar: 24–48 hours.
+- The success page tells the buyer the payment went through, the delivery time (Ulaanbaatar: 24–48 hours) and the phone for questions (`ORDER_PHONE`).
+- Email (dormant, guests have no email): a logged-in buyer gets one confirmation when the order becomes Paid (`food-api/src/utils/order-mail.ts`), only when `MAIL_USER` + `MAIL_PASSWORD` are set.
 - After order: confirmation page + "Facebook Messenger-ээр холбогдох" button.
 
 ## 9. Roadmap

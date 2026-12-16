@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
   },
+  // Customer accounts were removed; old links to the sign-up page go to the shop.
+  async redirects() {
+    return [{ source: "/signup", destination: "/", permanent: false }];
+  },
   async rewrites() {
     if (!apiProxyUrl) return [];
     return [{ source: "/api/:path*", destination: `${apiProxyUrl}/api/:path*` }];

@@ -32,8 +32,8 @@ const publicOrder = (o: any) => ({
   payOnline: o.paymentMethod === "online" && wireEnabled(),
 });
 
-// Only logged-in users can order (checkout creates the account in the same step). The client only
-// sends WHAT it wants and where; prices, totals and the buyer's email are taken from the database.
+// Anyone can order, no account needed. The client only sends WHAT it wants and where; prices,
+// totals and the email of a logged-in buyer are taken from the database.
 export const createOrderController = async (req, res) => {
   const body = req.body ?? {};
   const items = body.items ?? body.foodOrderItems;
@@ -78,8 +78,7 @@ export const createOrderController = async (req, res) => {
   }
 
   try {
-    const account = await userModel.findById(req.userId).select("email");
-    if (!account) return res.status(401).json({ message: "Account not found" });
+    const account = req.userId ? await userModel.findById(req.userId).select("email") : null;
 
     // Same idempotency key → same order (double tap, retry after a timeout, …).
     if (idempotencyKey) {
@@ -120,8 +119,8 @@ export const createOrderController = async (req, res) => {
 
     const now = new Date();
     const doc = {
-      user: account._id,
-      email: account.email,
+      user: account?._id,
+      email: account?.email,
       idempotencyKey: idempotencyKey || undefined,
       customerName,
       phone,

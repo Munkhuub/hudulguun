@@ -16,6 +16,9 @@ export const DISTRICTS = [
 
 export const LAST_ORDER_KEY = "hg:lastOrder";
 
+/** For questions about an order. */
+export const ORDER_PHONE = "91010069";
+
 export const MESSENGER_URL = "https://m.me/Hudulguunmn";
 
 /** Order page for the buyer. The token lets guests see and pay their own order. */

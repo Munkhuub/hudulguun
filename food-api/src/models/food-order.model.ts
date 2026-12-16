@@ -15,13 +15,13 @@ const OrderItemSchema = new Schema(
 );
 
 const orderSchema = new Schema({
-  // Orders made before accounts became required have none.
+  // Optional: guests can order without an account.
   user: { type: Schema.Types.ObjectId, ref: "user", required: false },
   orderNumber: { type: String },
   idempotencyKey: { type: String },
   customerName: { type: String, default: "" },
   phone: { type: String, default: "" },
-  // The account's address at the time of ordering; the confirmation goes here.
+  // Email of a logged-in buyer; the confirmation goes here. Empty for guests.
   email: { type: String, default: "" },
   deliveryMethod: { type: String, enum: ["delivery", "pickup"], default: "delivery" },
   // Included in totalPrice.
@@ -31,7 +31,7 @@ const orderSchema = new Schema({
   shippingAddress: { type: String, required: false },
   note: { type: String, default: "" },
   paymentMethod: { type: String, default: "bank_transfer" }, // or "online" (Wire)
-  // Secret link for the buyer (works without signing in) to see and pay the order.
+  // Secret link for the buyer (guests have no account) to see and pay the order.
   payToken: { type: String },
   paymentIntentId: { type: String },
   paymentAttempt: { type: Number, default: 0 },

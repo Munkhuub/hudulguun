@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, UserRound } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/app/_providers/AuthProvider";
 import { Logo } from "@/components/Logo";
@@ -29,7 +29,7 @@ const HomeLogo = () => (
 );
 
 export const Header = () => {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
   const { nav } = useSiteContent();
   const NAV = navItems(nav);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -87,22 +87,6 @@ export const Header = () => {
                   {nav.contact}
                 </a>
               </nav>
-              {!loading && !user && (
-                <div className="mt-auto flex flex-col gap-3">
-                  <Link
-                    href="/signin"
-                    className="flex h-12 items-center justify-center rounded-full border border-[#1E2643] font-semibold"
-                  >
-                    Нэвтрэх
-                  </Link>
-                  <Link
-                    href="/signup"
-                    className="flex h-12 items-center justify-center rounded-full bg-[#1E2643] font-semibold text-[#FFFFFF]"
-                  >
-                    Бүртгүүлэх
-                  </Link>
-                </div>
-              )}
             </SheetContent>
           </Sheet>
 
@@ -122,9 +106,8 @@ export const Header = () => {
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-1">
-            {loading ? (
-              <div className="size-10 animate-pulse rounded-full bg-[#1E2643]/8" />
-            ) : user ? (
+            {/* Buyers order without an account. The admin signs in at /admin. */}
+            {user && (
               <>
                 {user.role === "admin" && (
                   <Link
@@ -136,14 +119,6 @@ export const Header = () => {
                 )}
                 <UserProfile />
               </>
-            ) : (
-              <Link
-                href="/signin"
-                aria-label="Нэвтрэх"
-                className="flex size-11 items-center justify-center rounded-full hover:bg-[#1E2643]/5"
-              >
-                <UserRound className="size-[22px]" strokeWidth={1.75} />
-              </Link>
             )}
             <CartDetail />
           </div>
