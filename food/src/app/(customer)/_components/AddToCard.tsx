@@ -44,12 +44,12 @@ export const AddToCard = ({ food }: AddToCardProps) => {
       </DialogTrigger>
 
       <DialogContent className="max-h-[92vh] w-[calc(100%-2rem)] overflow-y-auto rounded-3xl p-4 sm:max-w-2xl sm:p-6">
-        <div className="flex flex-col gap-5 md:flex-row md:gap-6">
+        <div className="flex min-w-0 flex-col gap-5 md:flex-row md:gap-6">
           <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#F6F6F6] md:w-1/2">
             <ProductImage src={food.image} alt={getPhotoAlt(food)} fill sizes="(min-width: 768px) 320px, 90vw" className="object-cover" />
           </div>
 
-          <div className="flex flex-col gap-5 md:w-1/2">
+          <div className="flex min-w-0 flex-col gap-5 md:w-1/2">
             <div>
               <DialogTitle className="font-display pr-10 text-xl font-bold sm:text-2xl">{food.foodName}</DialogTitle>
               <DialogDescription className="mt-2 line-clamp-4 text-sm whitespace-pre-line text-[#1E2643]/60">
@@ -58,8 +58,9 @@ export const AddToCard = ({ food }: AddToCardProps) => {
               <PriceTag product={food} className="font-display mt-3 text-xl font-bold" />
             </div>
 
-            {variants.length > 0 && (
-              <fieldset>
+            {/* A single colour is nothing to choose: it is selected already and still goes on the order. */}
+            {variants.length > 1 && (
+              <fieldset className="min-w-0">
                 <legend className="mb-2 text-sm font-bold">Өнгө сонгох</legend>
                 <div className="flex flex-wrap gap-2">
                   {variants.map((v) => (
