@@ -4,18 +4,24 @@ import { Header } from "../(customer)/_components/Header";
 import { Footer } from "../(customer)/_components/Footer";
 import { Markdown } from "@/components/Markdown";
 import { getSiteContent } from "@/lib/get-site-content";
+import { ogImageUrl } from "@/lib/og-image";
 import { paragraphs } from "@/lib/site-content";
 
 export const revalidate = 30;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { safety } = await getSiteContent();
+  const { safety, seo } = await getSiteContent();
   const description = paragraphs(safety.intro)[0] ?? "";
   return {
     title: safety.articleTitle,
     description,
     alternates: { canonical: "/safety" },
-    openGraph: { title: safety.articleTitle, description, url: "/safety" },
+    openGraph: {
+      title: safety.articleTitle,
+      description,
+      url: "/safety",
+      images: [{ url: ogImageUrl(seo.image), width: 1200, height: 630 }],
+    },
   };
 }
 
