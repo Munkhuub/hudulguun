@@ -172,7 +172,7 @@ export const DEFAULT_CONTENT = {
     tagline: "Хүүхдийн мэдрэхүй, тэнцвэр, хөдөлгөөнийг тоглоомоор хөгжүүлэх хэрэгслүүд.",
     menuTitle: "Цэс",
     contactTitle: "Холбоо барих",
-    phone: "8904 0069",
+    phone: "9101 0069",
     deliveryTitle: "Хүргэлт",
     delivery: "Хүргэлт 9,000₮ · Очиж авах: Яармаг, Жуков",
     copyright: "Hudul Guun. Бүх эрх хуулиар хамгаалагдсан.",
@@ -419,7 +419,7 @@ export const mergeContent = (overrides: unknown): SiteContent => {
   return out as unknown as SiteContent;
 };
 
-/** "Утас 8904 0069" → tel link. */
+/** "Утас 9101 0069" → tel link. */
 export const phoneHref = (phone: string) => {
   const digits = phone.replace(/\D/g, "");
   return digits.length === 8 ? `tel:+976${digits}` : `tel:${digits}`;
